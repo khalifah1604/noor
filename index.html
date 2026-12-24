@@ -1,0 +1,3405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Noor — نور | Islamic Audio & Digital Reading</title>
+<meta name="theme-color" content="#000000" />
+<meta name="description" content="Noor — Qur'an recitations, Qasa'id, lectures, audiobooks and digital Islamic publications." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Noor" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   NOOR — DESIGN TOKENS
+   OLED dark, restrained gold, ivory text.
+   ============================================================ */
+:root{
+  --bg:#000000;
+  --surface:#0b0b0c;
+  --surface-2:#111113;
+  --surface-3:#17171a;
+  --line:#1b1b1e;
+  --line-2:#26262b;
+  --text:#ece9e3;
+  --muted:#8b8781;
+  --faint:#5d5a55;
+  --gold:#c8a86b;
+  --gold-soft:#8d7645;
+  --ok:#5aa37a;
+  --warn:#c9903a;
+  --err:#c05a5a;
+  --r:16px;
+  --r-sm:10px;
+  --nav-h:62px;
+  --mini-h:64px;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+  --pad:16px;
+  --maxw:1120px;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:15px; line-height:1.55; min-height:100vh;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+body.no-scroll{overflow:hidden}
+body.auth-gate{min-height:100vh;overflow:hidden;background:var(--bg)}
+body.auth-gate #topbar,
+body.auth-gate #mini,
+body.auth-gate #tabbar,
+body.auth-gate #nayara-fab{display:none !important}
+body.auth-gate #view{max-width:none;min-height:100vh;margin:0;padding:0}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+::selection{background:var(--gold);color:#000}
+[hidden]{display:none !important}
+
+/* Scrollbars */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#222;border-radius:8px}
+
+/* Arabic display */
+.ar{font-family:'Amiri','Noto Naskh Arabic',serif;direction:rtl}
+
+/* ---------- Top bar ---------- */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:56px;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);
+  background:rgba(0,0,0,.86);
+  backdrop-filter:saturate(140%) blur(14px);
+  -webkit-backdrop-filter:saturate(140%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand-ar{font-family:'Amiri',serif;font-size:22px;color:var(--gold);line-height:1}
+.brand-en{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.desk-nav{display:none;gap:4px}
+.desk-nav a{
+  padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:500;
+  color:var(--muted);transition:color .18s,background .18s;
+}
+.desk-nav a:hover{color:var(--text)}
+.desk-nav a.active{color:#000;background:var(--gold)}
+.topbar-right{display:flex;align-items:center;gap:6px}
+
+/* ---------- Main view ---------- */
+#view{
+  padding: 72px var(--pad) calc(var(--mini-h) + var(--nav-h) + 40px + var(--safe-b));
+  max-width:var(--maxw);margin:0 auto;
+}
+.page{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Intro and demo sign-in ---------- */
+.entry-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:32px 20px;background:radial-gradient(ellipse at 50% 25%,#15120b 0,transparent 46%),var(--bg);
+}
+.entry-content{width:min(100%,420px);text-align:center}
+.entry-brand{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:28px}
+.splash-brand{flex-direction:column;gap:10px}
+.splash-brand .entry-wordmark{text-align:center}
+.entry-logo{
+  width:76px;height:76px;padding:8px;border:1px solid var(--line-2);
+  border-radius:20px;background:#000;object-fit:contain;
+}
+.entry-wordmark{text-align:left}
+.entry-wordmark strong{display:block;font-size:27px;line-height:1.15;letter-spacing:-.7px}
+.entry-wordmark span{display:block;margin-top:3px;color:var(--gold);font-family:'Amiri',serif;font-size:21px}
+.entry-kicker{color:var(--gold);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.entry-title{font-size:26px;line-height:1.2;font-weight:600;margin:8px 0}
+.entry-copy{color:var(--muted);font-size:13px;max-width:330px;margin:0 auto}
+.entry-card{
+  margin-top:26px;padding:22px;text-align:left;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);
+}
+.entry-card h1{font-size:21px;font-weight:600;margin-bottom:5px}
+.entry-card .entry-copy{margin:0 0 20px;max-width:none;text-align:left}
+.splash-only{padding:20px}
+.splash-logo{display:block;width:min(42vw,160px);height:min(42vw,160px);object-fit:contain}
+.entry-back{display:inline-flex;margin-top:18px;color:var(--muted);font-size:13px}
+.entry-back:hover{color:var(--gold)}
+.entry-step-icon{
+  width:72px;height:72px;margin:0 auto 18px;border:1px solid var(--gold-soft);
+  border-radius:22px;display:flex;align-items:center;justify-content:center;
+  background:rgba(200,168,107,.07);color:var(--gold);
+}
+.entry-step-icon svg{width:30px;height:30px}
+.entry-dots{display:flex;justify-content:center;gap:7px;margin:18px 0 22px}
+.entry-dot{width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+.entry-dot.active{width:20px;border-radius:999px;background:var(--gold)}
+.creator-demo-list{display:grid;gap:10px;margin:18px 0}
+.creator-demo-item{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.creator-demo-item svg{width:17px;height:17px;color:var(--gold);flex:0 0 auto}
+
+/* ---------- Sections ---------- */
+.section{margin-bottom:30px}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;gap:12px;
+}
+.section-head h2{font-size:15px;font-weight:600;letter-spacing:.01em}
+.section-head .more{font-size:12.5px;color:var(--muted)}
+.section-head .more:hover{color:var(--gold)}
+
+/* ---------- Cards ---------- */
+.rail{
+  display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;
+  scroll-snap-type:x mandatory;-ms-overflow-style:none;scrollbar-width:none;
+}
+.rail::-webkit-scrollbar{display:none}
+.rail > *{scroll-snap-align:start;flex:0 0 auto}
+
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+.card{
+  position:relative;text-align:left;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  transition:border-color .18s,transform .18s,background .18s;
+  display:block;width:100%;
+}
+.card:hover{border-color:var(--line-2);background:var(--surface-2)}
+.card:active{transform:scale(.985)}
+.card.is-active{border-color:var(--gold-soft)}
+
+.track{display:flex;align-items:center;gap:12px;padding:10px}
+.track .cover{
+  width:52px;height:52px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(145deg,#151517,#0d0d0f);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Amiri',serif;font-size:18px;color:var(--gold-soft);
+  overflow:hidden;border:1px solid var(--line);
+}
+.track .cover img{width:100%;height:100%;object-fit:cover}
+.track .body{min-width:0;flex:1}
+.track .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track .s{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+
+.cover-card{padding:0}
+.cover-card .art{
+  aspect-ratio:1/1;width:100%;background:linear-gradient(150deg,#141416,#0a0a0b);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Amiri',serif;font-size:34px;color:#2a2620;border-bottom:1px solid var(--line);
+}
+.cover-card .art img{width:100%;height:100%;object-fit:cover}
+.cover-card .meta{padding:10px 12px 12px}
+.cover-card .meta .t{font-size:13px;font-weight:600;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cover-card .meta .s{font-size:11px;color:var(--muted);margin-top:4px}
+
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--line);font-size:11px;color:var(--muted);
+}
+.pill.gold{color:var(--gold);border-color:var(--gold-soft);background:rgba(200,168,107,.07)}
+
+/* ---------- Chips / filters ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:500;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--muted);
+  white-space:nowrap;transition:.18s;
+}
+.chip:hover{color:var(--text);border-color:var(--line-2)}
+.chip.active{background:var(--gold);border-color:var(--gold);color:#000}
+
+/* ---------- Buttons ---------- */
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;display:inline-flex;
+  align-items:center;justify-content:center;color:var(--muted);transition:.18s;
+}
+.icon-btn:hover{color:var(--text);background:var(--surface-2)}
+.icon-btn svg{width:19px;height:19px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  transition:.18s;
+}
+.btn:hover{border-color:var(--line-2);background:var(--surface-3)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#000}
+.btn.primary:hover{background:#d6b87c}
+.btn.danger{color:var(--err);border-color:#3a2020}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+.btn svg{width:16px;height:16px}
+
+/* ---------- Forms ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);color:var(--text);
+  outline:none;transition:border-color .18s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold-soft)}
+.field textarea{min-height:96px;resize:vertical}
+.field .hint{font-size:11px;color:var(--faint);margin-top:6px}
+.field input[type=file]{padding:10px;font-size:12.5px}
+.row{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:560px){.row.two{grid-template-columns:1fr 1fr}}
+
+/* ---------- Search ---------- */
+.search{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line);margin-bottom:20px;
+}
+.search input{flex:1;background:none;border:0;outline:none;font-size:14px}
+.search svg{width:17px;height:17px;color:var(--faint)}
+
+/* ---------- Greeting ---------- */
+.greet{margin-bottom:18px}
+.greet .salam{font-family:'Amiri',serif;font-size:24px;color:var(--gold);line-height:1.2}
+.greet .sub{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* ---------- Empty / loading / error ---------- */
+.state{
+  padding:44px 20px;text-align:center;border:1px dashed var(--line);
+  border-radius:var(--r);color:var(--muted);background:var(--surface);
+}
+.state .ic{color:var(--faint);margin-bottom:12px;display:flex;justify-content:center}
+.state .ic svg{width:26px;height:26px}
+.state h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px}
+.state p{font-size:12.5px;max-width:400px;margin:0 auto;line-height:1.6}
+.state .btn{margin-top:16px}
+
+.skel{background:linear-gradient(90deg,#0e0e10 25%,#161618 50%,#0e0e10 75%);
+  background-size:200% 100%;animation:shimmer 1.3s infinite;border-radius:12px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-line{height:12px;margin-bottom:8px}
+.skel-card{height:150px}
+
+.banner{
+  display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;
+  background:rgba(200,168,107,.06);border:1px solid rgba(200,168,107,.22);
+  font-size:12.5px;color:#d8c79c;margin-bottom:18px;line-height:1.55;
+}
+.banner svg{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+
+/* ---------- Mini player ---------- */
+#mini{
+  position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--safe-b));
+  height:var(--mini-h);z-index:55;display:flex;align-items:center;gap:10px;
+  padding:0 10px 0 12px;background:rgba(10,10,11,.94);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
+}
+.mini-cover{
+  width:42px;height:42px;border-radius:10px;flex:0 0 auto;overflow:hidden;
+  background:linear-gradient(145deg,#161618,#0c0c0e);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Amiri',serif;color:var(--gold-soft);font-size:15px;
+}
+.mini-cover img{width:100%;height:100%;object-fit:cover}
+.mini-info{flex:1;min-width:0}
+.mini-title{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-bar{position:absolute;top:0;left:0;right:0;height:2px;background:var(--line)}
+.mini-bar-fill{height:100%;width:0;background:var(--gold);transition:width .15s linear}
+
+/* ---------- Tab bar ---------- */
+#tabbar{
+  position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);z-index:56;display:flex;
+  background:rgba(0,0,0,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
+}
+#tabbar a{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;font-size:10.5px;color:var(--faint);transition:color .18s;font-weight:500;
+}
+#tabbar a svg{width:20px;height:20px}
+#tabbar a.active{color:var(--gold)}
+
+/* ---------- Full player ---------- */
+#fullplayer{
+  position:fixed;inset:0;z-index:200;background:#000;
+  display:flex;flex-direction:column;padding:16px 20px calc(24px + var(--safe-b));
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.22,1,.36,1);
+  overflow-y:auto;
+}
+#fullplayer.open{transform:translateY(0)}
+.fp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.fp-kicker{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.fp-cover{
+  width:min(70vw,300px);aspect-ratio:1/1;margin:0 auto 28px;border-radius:20px;
+  background:linear-gradient(150deg,#141416,#08080a);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font-family:'Amiri',serif;font-size:56px;color:#2b2620;
+}
+.fp-cover img{width:100%;height:100%;object-fit:cover}
+.fp-title{font-size:19px;font-weight:600;text-align:center;line-height:1.35}
+.fp-sub{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+.fp-seek{margin:28px 0 8px}
+.fp-seek input[type=range]{width:100%;accent-color:var(--gold);height:3px}
+.fp-times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:8px;font-variant-numeric:tabular-nums}
+.fp-controls{display:flex;align-items:center;justify-content:center;gap:26px;margin:22px 0}
+.fp-controls button{color:var(--text);display:flex;align-items:center;justify-content:center}
+.fp-controls button[aria-pressed="true"]{color:var(--gold)}
+.fp-controls svg{width:24px;height:24px}
+.fp-play{
+  width:64px;height:64px;border-radius:50%;background:var(--gold);color:#000 !important;
+}
+.fp-play svg{width:26px;height:26px;fill:#000}
+.fp-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.fp-chapters{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;max-height:220px;overflow-y:auto}
+.chapter-row{
+  display:flex;align-items:center;gap:10px;padding:10px 6px;border-radius:10px;
+  font-size:13px;width:100%;text-align:left;color:var(--muted);
+}
+.chapter-row:hover{background:var(--surface-2);color:var(--text)}
+.chapter-row.active{color:var(--gold)}
+
+/* ---------- Nayara ---------- */
+#nayara-fab{
+  position:fixed;right:16px;z-index:70;
+  bottom:calc(var(--nav-h) + var(--mini-h) + 18px + var(--safe-b));
+  width:52px;height:52px;border-radius:50%;
+  background:var(--gold);color:#000;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 24px rgba(0,0,0,.6), 0 0 0 1px rgba(200,168,107,.25);
+  transition:transform .2s,opacity .2s;
+}
+#nayara-fab:hover{transform:scale(1.06)}
+#nayara-fab svg{width:22px;height:22px}
+
+#nayara-panel{
+  position:fixed;z-index:210;inset:0;background:#000;display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.22,1,.36,1);
+}
+#nayara-panel.open{transform:translateY(0)}
+.n-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid var(--line);
+  padding-top:calc(14px + env(safe-area-inset-top,0px));
+}
+.n-title{font-size:15px;font-weight:600}
+.n-title span{font-family:'Amiri',serif;color:var(--gold);margin-right:6px}
+.n-sub{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+.n-msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.n-msg{max-width:86%;font-size:13.5px;line-height:1.65;padding:12px 15px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.n-msg.user{align-self:flex-end;background:var(--gold);color:#000;border-bottom-right-radius:5px}
+.n-msg.bot{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.n-msg.sys{align-self:center;background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:12px;text-align:center;max-width:100%}
+.n-src{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.n-src b{color:var(--gold);font-weight:600;display:block;margin-bottom:4px}
+.n-prompts{
+  display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;
+  scrollbar-width:none;
+}
+.n-prompts::-webkit-scrollbar{display:none}
+.n-prompt{
+  flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font-size:12px;
+}
+.n-prompt:hover{border-color:var(--gold-soft);color:var(--text)}
+.n-form{
+  display:flex;gap:8px;padding:12px 16px calc(12px + var(--safe-b));
+  border-top:1px solid var(--line);align-items:flex-end;
+}
+.n-form textarea{
+  flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;resize:none;max-height:120px;outline:none;font-size:14px;
+}
+.n-form textarea:focus{border-color:var(--gold-soft)}
+.n-form button{
+  width:44px;height:44px;border-radius:14px;background:var(--gold);color:#000;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.n-form button svg{width:18px;height:18px}
+.n-typing{display:flex;gap:4px;align-items:center;padding:12px 15px}
+.n-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.n-typing i:nth-child(2){animation-delay:.2s}
+.n-typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+  bottom:calc(var(--nav-h) + var(--mini-h) + 80px + var(--safe-b));
+  z-index:300;background:var(--surface-3);border:1px solid var(--line-2);
+  padding:11px 18px;border-radius:12px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.25s;max-width:88vw;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{border-color:#3a2020;color:#e3a5a5}
+#toast.ok{border-color:#1e3a29;color:#9fd4b6}
+
+/* ---------- Reader ---------- */
+.reader{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:420px}
+.reader-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap;
+}
+.reader-bar .spacer{flex:1}
+.reader-bar .pg{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reader-canvas-wrap{
+  flex:1;overflow:auto;background:#08080a;border-radius:14px;border:1px solid var(--line);
+  display:flex;align-items:flex-start;justify-content:center;padding:12px;
+}
+#pdf-canvas{background:#fff;border-radius:6px;box-shadow:0 4px 30px rgba(0,0,0,.6);max-width:100%}
+
+/* ---------- Admin / creator ---------- */
+.stat-grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin-bottom:22px}
+@media(min-width:640px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat .n{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+.list-row{
+  display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line);margin-bottom:10px;
+}
+.list-row .lr-body{flex:1;min-width:0}
+.list-row .lr-title{font-size:13.5px;font-weight:600}
+.list-row .lr-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.list-row .lr-actions{display:flex;gap:6px;flex:0 0 auto}
+
+.badge{font-size:10px;padding:3px 9px;border-radius:999px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.badge.draft{background:#1a1a1c;color:var(--faint)}
+.badge.pending_review{background:rgba(201,144,58,.12);color:var(--warn)}
+.badge.approved{background:rgba(90,163,122,.12);color:var(--ok)}
+.badge.published{background:rgba(200,168,107,.14);color:var(--gold)}
+.badge.rejected{background:rgba(192,90,90,.12);color:var(--err)}
+.badge.archived{background:#1a1a1c;color:var(--faint)}
+
+.progress-track{height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--gold);width:0;transition:width .2s}
+
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:10px 14px;font-size:13px;font-weight:500;color:var(--muted);
+  border-bottom:2px solid transparent;white-space:nowrap;transition:.18s;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+.kv{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:13.5px;gap:16px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{text-align:right;max-width:60%;word-break:break-word}
+
+/* ---------- Desktop ---------- */
+@media(min-width:900px){
+  :root{--nav-h:0px;--mini-h:70px}
+  .desk-nav{display:flex}
+  #tabbar{display:none}
+  #view{padding-top:88px;padding-bottom:120px}
+  #mini{bottom:0;max-width:var(--maxw);left:50%;transform:translateX(-50%);
+    border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;
+    padding-left:20px;padding-right:16px}
+  #nayara-fab{bottom:96px;right:calc(50% - var(--maxw)/2 + 8px)}
+  #fullplayer{padding:24px}
+  .fp-cover{width:min(40vw,340px)}
+  .n-msgs{padding:22px 20%}
+  .n-form{padding:14px 20% 18px}
+}
+@media(max-width:899px){
+  .desk-nav{display:none}
+}
+
+/* ---------- Mobile reference layout ---------- */
+@media(max-width:899px){
+  body.mobile-home{
+    background:var(--bg);
+  }
+  body.mobile-home #topbar{
+    height:76px;
+    padding:0 22px;
+    background:var(--bg);
+    border-bottom:0;
+  }
+  body.mobile-home .brand{
+    align-items:center;
+    gap:8px;
+  }
+  body.mobile-home .brand-en{
+    font-size:27px;
+    line-height:1;
+    letter-spacing:-1.2px;
+    text-transform:none;
+    color:#fff;
+    font-weight:700;
+  }
+  body.mobile-home .brand-ar{
+    font-size:20px;
+    color:var(--gold);
+  }
+  body.mobile-home .topbar-right{
+    gap:10px;
+  }
+  body.mobile-home .topbar-right .icon-btn{
+    width:34px;
+    height:34px;
+    color:var(--muted);
+  }
+  body.mobile-home .topbar-right svg{
+    width:19px;
+    height:19px;
+  }
+  body.mobile-home #view{
+    max-width:none;
+    padding:96px 16px 180px;
+  }
+  body.mobile-home #mini{
+    --mini-h:78px;
+    bottom:76px;
+    height:78px;
+    background:rgba(10,10,11,.94);
+    border:0;
+    border-top:1px solid var(--line);
+    border-radius:0;
+    padding:0 20px;
+  }
+  body.mobile-home #mini .mini-cover{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    border:0;
+    background:var(--surface-2);
+  }
+  body.mobile-home #mini [data-action="next"]{
+    display:none;
+  }
+  body.mobile-home #mini [data-action="toggle-play"]{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    background:var(--gold);
+    color:#000;
+  }
+  body.mobile-home #mini [data-action="toggle-play"] [data-p="play-icon"]{
+    display:none;
+  }
+  body.mobile-home #mini [data-action="toggle-play"] [data-p="pause-icon"]{
+    display:flex !important;
+  }
+  body.mobile-home #tabbar{
+    height:76px;
+    background:rgba(0,0,0,.95);
+    border-top:1px solid var(--line);
+  }
+  body.mobile-home #tabbar a{
+    color:var(--faint);
+    gap:6px;
+    font-size:10.5px;
+  }
+  body.mobile-home #tabbar a.active,
+  body.mobile-home #tabbar a.active:hover{color:var(--gold)}
+  body.mobile-home #tabbar a:not(.active):hover{color:var(--text)}
+  body.mobile-home #tabbar svg{
+    width:20px;
+    height:20px;
+  }
+  body.mobile-home #nayara-fab{
+    right:16px;
+    bottom:calc(76px + 78px + 18px + var(--safe-b));
+  }
+
+  .home-chips{
+    display:flex;
+    gap:10px;
+    height:46px;
+    align-items:center;
+    margin:0 0 16px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .home-chips::-webkit-scrollbar{display:none}
+  .home-chip{
+    height:40px;
+    padding:0 18px;
+    flex:0 0 auto;
+    border-radius:25px;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:500;
+  }
+  .home-chip.active{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#000;
+  }
+  .home-quick{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  .quick-card{
+    min-height:76px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:19px;
+    background:var(--surface);
+    text-align:left;
+  }
+  .quick-ar{
+    width:56px;
+    height:56px;
+    flex:0 0 56px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--surface-2);
+    color:var(--gold);
+    font-size:20px;
+  }
+  .quick-meta{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+  }
+  .quick-meta strong{
+    font-size:13.5px;
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .quick-meta small{
+    color:var(--muted);
+    font-size:11.5px;
+    margin-top:4px;
+  }
+  .home-featured{
+    margin-top:24px;
+  }
+  .home-section-head{
+    min-height:58px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .home-section-head h2{
+    color:#fff;
+    font-size:16px;
+    line-height:1.2;
+    letter-spacing:-.45px;
+  }
+  .home-section-head a{
+    color:var(--gold);
+    font-size:12.5px;
+    white-space:nowrap;
+  }
+  .huffaz-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+  }
+  .huffaz-card{
+    min-height:166px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:18px 6px 14px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:var(--surface);
+  }
+  .huffaz-avatar{
+    width:76px;
+    height:76px;
+    border-radius:50%;
+    border:2px solid var(--gold-soft);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--surface-2);
+    color:#fff;
+    font-size:27px;
+  }
+  .verified{
+    position:absolute;
+    top:80px;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#12a98a;
+  }
+  .verified svg{
+    width:14px;
+    height:14px;
+  }
+  .huffaz-card strong{
+    margin-top:12px;
+    font-size:13px;
+    line-height:1.25;
+    white-space:normal;
+  }
+  .huffaz-card small{margin-top:5px;color:var(--muted);font-size:11px}
+  .home-lectures{
+    margin-top:14px;
+  }
+  .lecture-row{
+    width:100%;
+    min-height:88px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:10px;
+    padding:10px 14px;
+    border:1px solid var(--line);
+    border-radius:21px;
+    background:var(--surface);
+    text-align:left;
+  }
+  .lecture-row.is-active{border-color:var(--gold-soft);background:var(--surface-2)}
+  .lecture-ar{
+    width:48px;
+    height:48px;
+    flex:0 0 48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--surface-2);
+    color:var(--gold);
+    font-size:20px;
+  }
+  .lecture-meta{
+    min-width:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+  .lecture-meta strong{
+    font-size:16px;
+  }
+  .lecture-meta small{
+    color:var(--muted);
+    font-size:11.5px;
+  }
+  .lecture-meta em{
+    display:none;
+  }
+  .lecture-actions{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .lecture-actions > svg{
+    width:22px;
+    height:22px;
+  }
+  .lecture-play{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--surface-3);
+    color:var(--muted);
+  }
+  .lecture-row.is-active .lecture-play{background:var(--gold);color:#000}
+  .lecture-row.is-active .lecture-meta strong{color:var(--gold)}
+  .lecture-play svg{
+    width:22px;
+    height:22px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header id="topbar">
+  <a class="brand" href="#/home" aria-label="Noor home">
+    <span class="brand-en">Noor</span>
+    
+  </a>
+  <nav class="desk-nav" aria-label="Primary">
+    <a href="#/home" data-nav="home">Home</a>
+    <a href="#/audio" data-nav="audio">Audio</a>
+    <a href="#/library" data-nav="library">Library</a>
+    <a href="#/profile" data-nav="profile">Profile</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="icon-btn" id="search-shortcut" aria-label="Search">
+      <i data-lucide="search"></i>
+    </button>
+    <a class="icon-btn" href="#/profile" aria-label="Profile">
+      <i data-lucide="user"></i>
+    </a>
+  </div>
+</header>
+
+<!-- ============================ MAIN VIEW ============================ -->
+<main id="view" role="main"></main>
+
+<!-- ============================ MINI PLAYER ============================ -->
+<div id="mini" hidden role="region" aria-label="Now playing">
+  <div class="mini-bar"><div class="mini-bar-fill" data-p="bar"></div></div>
+  <button class="mini-cover" data-action="open-player" aria-label="Open player">
+    <span data-p="cover"></span>
+  </button>
+  <div class="mini-info" data-action="open-player">
+    <p class="mini-title" data-p="title">—</p>
+    <p class="mini-sub" data-p="sub"></p>
+  </div>
+  <button class="icon-btn" data-action="toggle-play" aria-label="Play or pause">
+    <span data-p="play-icon"><i data-lucide="play"></i></span>
+    <span data-p="pause-icon" hidden><i data-lucide="pause"></i></span>
+  </button>
+  <button class="icon-btn" data-action="next" aria-label="Next">
+    <i data-lucide="skip-forward"></i>
+  </button>
+</div>
+
+<!-- ============================ TAB BAR ============================ -->
+<nav id="tabbar" aria-label="Primary">
+  <a href="#/home" data-nav="home"><i data-lucide="home"></i><span>Home</span></a>
+  <a href="#/audio" data-nav="audio"><i data-lucide="headphones"></i><span>Audio</span></a>
+  <a href="#/library" data-nav="library"><i data-lucide="library"></i><span>Library</span></a>
+  <a href="#/profile" data-nav="profile"><i data-lucide="user"></i><span>Profile</span></a>
+</nav>
+
+<!-- ============================ NAYARA ============================ -->
+<button id="nayara-fab" aria-label="Open Nayara learning companion">
+  <i data-lucide="sparkles"></i>
+</button>
+
+<section id="nayara-panel" aria-label="Nayara">
+  <div class="n-head">
+    <div>
+      <div class="n-title"><span class="ar">نور</span>Nayara</div>
+      <span class="n-sub">Islamic learning companion</span>
+    </div>
+    <button class="icon-btn" data-action="close-nayara" aria-label="Close Nayara">
+      <i data-lucide="x"></i>
+    </button>
+  </div>
+  <div class="n-msgs" id="n-msgs"></div>
+  <div class="n-prompts" aria-label="Suggested questions">
+    <button class="n-prompt" type="button" data-nayara-prompt="Explain Surah Al-Fatiha">Surah Al-Fatiha</button>
+    <button class="n-prompt" type="button" data-nayara-prompt="How do I find a recitation in Noor?">Find recitations</button>
+    <button class="n-prompt" type="button" data-nayara-prompt="How many daily prayers are obligatory?">Daily prayer</button>
+  </div>
+  <form class="n-form" id="n-form">
+    <textarea id="n-input" rows="1" placeholder="Ask about a verse, a book, or a topic…"></textarea>
+    <button type="submit" aria-label="Send"><i data-lucide="arrow-up"></i></button>
+  </form>
+</section>
+
+<!-- ============================ FULL PLAYER ============================ -->
+<div id="fullplayer" aria-label="Full player">
+  <div class="fp-head">
+    <button class="icon-btn" data-action="close-player" aria-label="Close player">
+      <i data-lucide="chevron-down"></i>
+    </button>
+    <span class="fp-kicker">Now Playing</span>
+    <button class="icon-btn" data-action="favourite" aria-label="Favourite">
+      <span data-p="fav-ico"><i data-lucide="heart"></i></span>
+    </button>
+  </div>
+  <div class="fp-cover" data-p="cover"></div>
+  <h2 class="fp-title" data-p="title">—</h2>
+  <p class="fp-sub" data-p="sub"></p>
+  <div class="fp-seek">
+    <input type="range" data-p="seek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+    <div class="fp-times">
+      <span data-p="time-cur">0:00</span>
+      <span data-p="time-dur">0:00</span>
+    </div>
+  </div>
+  <div class="fp-controls">
+    <button data-action="toggle-repeat" aria-label="Repeat this recitation" aria-pressed="false" title="Repeat off">
+      <i data-lucide="repeat-1"></i>
+    </button>
+    <button data-action="prev" aria-label="Previous"><i data-lucide="skip-back"></i></button>
+    <button class="fp-play" data-action="toggle-play" aria-label="Play or pause">
+      <span data-p="play-icon"><i data-lucide="play"></i></span>
+      <span data-p="pause-icon" hidden><i data-lucide="pause"></i></span>
+    </button>
+    <button data-action="next" aria-label="Next"><i data-lucide="skip-forward"></i></button>
+  </div>
+  <div class="fp-row">
+    <button class="chip" data-action="cycle-rate">Speed <b data-p="rate">1×</b></button>
+    <button class="chip" data-action="sleep-timer">Sleep <b data-p="sleep">Off</b></button>
+    <button class="chip" data-action="toggle-chapters">Chapters</button>
+  </div>
+  <div class="fp-chapters" id="fp-chapters" hidden></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================ LIBRARIES ============================ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+/* ================================================================
+   NOOR — APPLICATION SCRIPT
+   Single-page app. No framework. Vanilla JS + Supabase + PDF.js.
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   1. CONFIGURATION  ← EDIT THESE TWO CONSTANTS
+   ----------------------------------------------------------------
+   Never place a service_role key or an AI provider secret here.
+   The anon key is safe to expose; Row Level Security protects data.
+   ---------------------------------------------------------------- */
+const SUPABASE_URL      = 'YOUR_SUPABASE_URL';        // e.g. https://abcdefgh.supabase.co
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';   // Project Settings → API → anon public
+
+const IS_CONFIGURED =
+  !SUPABASE_URL.startsWith('YOUR_') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
+
+/** Supabase client (null when not configured → demo mode). */
+let supa = null;
+if (IS_CONFIGURED && window.supabase) {
+  supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+/** PDF.js worker — required for PDF rendering. */
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+/* ----------------------------------------------------------------
+   2. SMALL UTILITIES
+   ---------------------------------------------------------------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+/** Escape text for safe insertion into HTML. */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+/** Format seconds → m:ss (or h:mm:ss). */
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const s = Math.floor(sec % 60);
+  const m = Math.floor((sec / 60) % 60);
+  const h = Math.floor(sec / 3600);
+  const ss = String(s).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** Re-run Lucide icon replacement after any DOM update. */
+function icons() {
+  if (window.lucide) {
+    try { lucide.createIcons(); } catch (_) { /* noop */ }
+  }
+}
+
+/** Toast notification. */
+let toastTimer = null;
+function toast(msg, type = '') {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = type; }, 2800);
+}
+
+/** Initials fallback for cover art. */
+function initials(str) {
+  const s = String(str || 'Noor').trim();
+  return s.slice(0, 2).toUpperCase();
+}
+
+/** Debounce helper. */
+function debounce(fn, ms = 300) {
+  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+/* ----------------------------------------------------------------
+   3. LOCAL STORAGE (anonymous, device-only)
+   ---------------------------------------------------------------- */
+const LS = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem('noor.' + key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (_) { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('noor.' + key, JSON.stringify(value)); } catch (_) {}
+  },
+  remove(key) { try { localStorage.removeItem('noor.' + key); } catch (_) {} }
+};
+
+/* ----------------------------------------------------------------
+   4. CENTRAL APPLICATION STATE
+   ---------------------------------------------------------------- */
+const State = {
+  user: null,
+  demoUser: LS.get('demo-session', null),
+  profile: null,
+  isAdmin: false,
+  settings: Object.assign(
+    { rate: 1, skipSeconds: 15, fontSize: 100, autoplayNext: true, repeat: false },
+    LS.get('settings', {})
+  ),
+  favourites: LS.get('favourites', []),   // [{id,title,reciter_name,cover_url,audio_url}]
+  progress:   LS.get('progress', {}),     // {trackId: seconds}
+  history:    LS.get('history', []),      // [{id,title,at}]
+  reading:    LS.get('reading', {}),      // {bookId: {page,total,updatedAt}}
+  bookmarks:  LS.get('bookmarks', {}),    // {bookId: [{page,label,createdAt}]}
+};
+
+/** Persist settings. */
+function saveSettings() { LS.set('settings', State.settings); }
+
+/** Persist a listening position locally (+ Supabase when signed in). */
+const persistProgress = debounce(() => {
+  LS.set('progress', State.progress);
+}, 1200);
+
+/** Save listening progress to Supabase (authenticated users only). */
+const sbProgress = debounce(async (track) => {
+  if (!supa || !State.user || !track) return;
+  try {
+    await supa.from('listening_history').upsert({
+      user_id: State.user.id,
+      content_type: track.kind || 'audio',
+      content_id: track.id,
+      position_seconds: Math.floor(Player.audio.currentTime || 0),
+      duration_seconds: Math.floor(Player.audio.duration || 0),
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,content_id' });
+  } catch (_) { /* non-fatal */ }
+}, 6000);
+
+/* ----------------------------------------------------------------
+   5. DEMO DATA (used only when Supabase is NOT configured)
+   Clearly labelled in the UI so it is never mistaken for live data.
+   ---------------------------------------------------------------- */
+const DEMO = {
+  tracks: [
+    { id:'local-test-audio', title:'Test recitation', category:'tilawat',
+      reciter_name:'Hafiz Farouq', audio_url:'hafiz-farouq-test-recitation.mp3',
+      cover_url:null, duration_seconds:60, status:'published' },
+    { id:'local-furqan-73-75', title:'Suratul Furqan Verses 73-75', category:'tilawat',
+      reciter_name:'Hafiz Farouq', audio_url:'hafiz-farouq-surah-furqan-73-75.mp3',
+      cover_url:null, duration_seconds:75, status:'published' },
+    { id:'local-nisa-1', title:'Suratul Nisā Verse 1', category:'tilawat',
+      reciter_name:'Hafiz Farouq', audio_url:'hafiz-farouq-surah-nisa-1.mp3',
+      cover_url:null, duration_seconds:90, status:'published' }
+  ],
+  books: [],
+  audiobooks: [],
+  creators: [
+    { id:'demo-c1', display_name:'Hafiz Farouq', category:'qari', verified:false }
+  ],
+  categories: [
+    { id:'c1', name:'Tilawat',   slug:'tilawat' },
+    { id:'c2', name:"Qasa'id",   slug:'qasaid' },
+    { id:'c3', name:'Lectures',  slug:'lectures' },
+    { id:'c4', name:'Audiobooks',slug:'audiobooks' }
+  ]
+};
+
+/* ----------------------------------------------------------------
+   6. DATA ACCESS LAYER
+   Every function transparently falls back to demo data when the
+   Supabase project is not configured.
+   ---------------------------------------------------------------- */
+const Data = {
+
+  /** Paginated, filterable audio tracks. */
+  async tracks({ category, search, language, page = 0, pageSize = 24 } = {}) {
+    if (!supa) {
+      let items = DEMO.tracks.slice();
+      if (category) items = items.filter(t => t.category === category);
+      if (language) items = items.filter(t => t.language === language);
+      if (search) {
+        const q = search.toLowerCase();
+        items = items.filter(t =>
+          (t.title || '').toLowerCase().includes(q) ||
+          (t.reciter_name || '').toLowerCase().includes(q));
+      }
+      const start = page * pageSize;
+      return { items: items.slice(start, start + pageSize), total: items.length };
+    }
+
+    let q = supa.from('audio_tracks')
+      .select('*', { count: 'exact' })
+      .eq('status', 'published')
+      .order('created_at', { ascending: false });
+
+    if (category) q = q.eq('category', category);
+    if (language) q = q.eq('language', language);
+    if (search)   q = q.or(`title.ilike.%${search}%,reciter_name.ilike.%${search}%`);
+
+    const from = page * pageSize;
+    const { data, error, count } = await q.range(from, from + pageSize - 1);
+    if (error) throw error;
+    return { items: data || [], total: count || 0 };
+  },
+
+  /** Paginated books. */
+  async books({ type, search, page = 0, pageSize = 24 } = {}) {
+    if (!supa) return { items: [], total: 0 };
+
+    let q = supa.from('books')
+      .select('*', { count: 'exact' })
+      .eq('status', 'published')
+      .order('created_at', { ascending: false });
+
+    if (type) q = q.eq('book_type', type);
+    if (search) q = q.or(`title.ilike.%${search}%,author.ilike.%${search}%`);
+
+    const from = page * pageSize;
+    const { data, error, count } = await q.range(from, from + pageSize - 1);
+    if (error) throw error;
+    return { items: data || [], total: count || 0 };
+  },
+
+  /** Single book by id. */
+  async book(id) {
+    if (!supa) return null;
+    const { data, error } = await supa.from('books').select('*').eq('id', id).single();
+    if (error) throw error;
+    return data;
+  },
+
+  /** Paginated audiobooks. */
+  async audiobooks({ page = 0, pageSize = 12 } = {}) {
+    if (!supa) return { items: [], total: 0 };
+    const from = page * pageSize;
+    const { data, error, count } = await supa.from('audiobooks')
+      .select('*', { count: 'exact' })
+      .eq('status', 'published')
+      .order('created_at', { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    return { items: data || [], total: count || 0 };
+  },
+
+  /** Chapters of an audiobook. */
+  async chapters(audiobookId) {
+    if (!supa) return [];
+    const { data, error } = await supa.from('audiobook_chapters')
+      .select('*').eq('audiobook_id', audiobookId).order('chapter_number');
+    if (error) throw error;
+    return data || [];
+  },
+
+  /** Reciter / creator directory. */
+  async creators({ limit = 12 } = {}) {
+    if (!supa) return DEMO.creators.slice(0, limit);
+    const { data, error } = await supa.from('creators')
+      .select('*').eq('verified', true).limit(limit);
+    if (error) throw error;
+    return data || [];
+  },
+
+  /** Categories. */
+  async categories() {
+    if (!supa) return DEMO.categories;
+    const { data, error } = await supa.from('categories').select('*').order('name');
+    if (error) throw error;
+    return data || [];
+  },
+
+  /** Recently added (latest published tracks + books merged). */
+  async recent(limit = 8) {
+    const [t, b] = await Promise.all([
+      this.tracks({ pageSize: limit }),
+      this.books({ pageSize: limit })
+    ]);
+    return [...t.items, ...b.items]
+      .sort((a, b2) => new Date(b2.created_at) - new Date(a.created_at))
+      .slice(0, limit);
+  }
+};
+
+/* ----------------------------------------------------------------
+   7. AUDIO PLAYER — one <audio> element for the entire app
+   ---------------------------------------------------------------- */
+const Player = {
+  audio: new Audio(),
+  queue: [],
+  index: -1,
+  current: null,
+  seeking: false,
+  sleepTimerId: null,
+  sleepEndsAt: 0,
+
+  init() {
+    const a = this.audio;
+    a.preload = 'metadata';
+    a.loop = !!State.settings.repeat;
+
+    a.addEventListener('loadedmetadata', () => {
+      this.updateUI();
+      this.setupMediaSession();
+      // Restore saved position for this track
+      const saved = State.progress[this.current?.id];
+      if (saved && saved > 3 && saved < a.duration - 3) {
+        a.currentTime = saved;
+        toast('Resumed where you left off');
+      }
+    });
+
+    a.addEventListener('timeupdate', () => {
+      if (this.current) {
+        State.progress[this.current.id] = Math.floor(a.currentTime);
+        persistProgress();
+        sbProgress(this.current);
+      }
+      this.updateUI();
+    });
+
+    a.addEventListener('ended', () => {
+      if (State.settings.autoplayNext && this.index < this.queue.length - 1) {
+        this.next();
+      } else {
+        this.updateUI();
+      }
+    });
+
+    a.addEventListener('error', () => {
+      if (!a.src) return;
+      toast('This audio source could not be loaded.', 'err');
+      this.updateUI();
+    });
+
+    a.addEventListener('waiting', () => this.setBuffering(true));
+    a.addEventListener('playing', () => this.setBuffering(false));
+    a.addEventListener('canplay',  () => this.setBuffering(false));
+  },
+
+  setBuffering(on) {
+    const el = $('[data-p="title"]');
+    if (el && this.current) {
+      el.style.opacity = on ? '.55' : '1';
+    }
+  },
+
+  /** Load a track (optionally with a queue of siblings). */
+  async play(track, queue) {
+    if (!track) return;
+    if (!track.audio_url) {
+      toast('No audio source is attached to this item.', 'err');
+      return;
+    }
+    this.queue = (queue && queue.length) ? queue : [track];
+    this.index = this.queue.findIndex(t => t.id === track.id);
+    if (this.index < 0) { this.index = 0; this.queue = [track]; }
+    this.current = track;
+
+    const a = this.audio;
+    a.src = track.audio_url;
+    a.playbackRate = State.settings.rate;
+    try {
+      await a.play();
+    } catch (err) {
+      toast('Playback was blocked. Tap play to start.', 'err');
+    }
+    this.updateUI();
+    this.setupMediaSession();
+    this.recordHistory(track);
+    $('#mini').hidden = false;
+  },
+
+  toggle() {
+    if (!this.current) return;
+    if (this.audio.paused) this.audio.play().catch(() => {});
+    else this.audio.pause();
+    this.updateUI();
+  },
+
+  toggleRepeat() {
+    this.audio.loop = !this.audio.loop;
+    State.settings.repeat = this.audio.loop;
+    saveSettings();
+    this.updateUI();
+  },
+
+  next() {
+    if (this.index < this.queue.length - 1) {
+      this.play(this.queue[this.index + 1], this.queue);
+    }
+  },
+
+  prev() {
+    if (this.audio.currentTime > 3) { this.audio.currentTime = 0; return; }
+    if (this.index > 0) this.play(this.queue[this.index - 1], this.queue);
+  },
+
+  seekTo(fraction) {
+    if (!this.audio.duration) return;
+    this.audio.currentTime = fraction * this.audio.duration;
+  },
+
+  setRate(rate) {
+    State.settings.rate = rate;
+    saveSettings();
+    this.audio.playbackRate = rate;
+    $$('[data-p="rate"]').forEach(el => el.textContent = rate + '×');
+  },
+
+  cycleRate() {
+    const rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
+    const i = rates.indexOf(State.settings.rate);
+    this.setRate(rates[(i + 1) % rates.length]);
+  },
+
+  /** Sleep timer — pauses playback after N minutes. */
+  setSleep(minutes) {
+    clearTimeout(this.sleepTimerId);
+    if (!minutes) {
+      $$('[data-p="sleep"]').forEach(el => el.textContent = 'Off');
+      this.sleepEndsAt = 0;
+      return;
+    }
+    this.sleepEndsAt = Date.now() + minutes * 60000;
+    this.sleepTimerId = setTimeout(() => {
+      this.audio.pause();
+      this.updateUI();
+      toast('Sleep timer ended — playback paused');
+      $$('[data-p="sleep"]').forEach(el => el.textContent = 'Off');
+    }, minutes * 60000);
+    $$('[data-p="sleep"]').forEach(el => el.textContent = minutes + 'm');
+    toast(`Sleep timer set for ${minutes} minutes`);
+  },
+
+  /** Favourite toggle for the current track. */
+  toggleFavourite() {
+    if (!this.current) return;
+    const id = this.current.id;
+    const idx = State.favourites.findIndex(f => f.id === id);
+    if (idx >= 0) {
+      State.favourites.splice(idx, 1);
+      toast('Removed from favourites');
+    } else {
+      State.favourites.push({
+        id, title: this.current.title,
+        reciter_name: this.current.reciter_name,
+        cover_url: this.current.cover_url,
+        audio_url: this.current.audio_url
+      });
+      toast('Added to favourites', 'ok');
+    }
+    LS.set('favourites', State.favourites);
+    this.updateUI();
+  },
+
+  isFavourite() {
+    return this.current && State.favourites.some(f => f.id === this.current.id);
+  },
+
+  /** Append to local listening history. */
+  recordHistory(track) {
+    State.history = State.history.filter(h => h.id !== track.id);
+    State.history.unshift({
+      id: track.id, title: track.title,
+      reciter_name: track.reciter_name,
+      at: Date.now()
+    });
+    State.history = State.history.slice(0, 40);
+    LS.set('history', State.history);
+  },
+
+  /** Media Session API for lock-screen controls. */
+  setupMediaSession() {
+    if (!('mediaSession' in navigator) || !this.current) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: this.current.title || 'Noor',
+        artist: this.current.reciter_name || 'Noor',
+        album: this.current.category || 'Noor',
+        artwork: this.current.cover_url
+          ? [{ src: this.current.cover_url, sizes: '512x512', type: 'image/jpeg' }]
+          : []
+      });
+      navigator.mediaSession.setActionHandler('play',  () => this.toggle());
+      navigator.mediaSession.setActionHandler('pause', () => this.toggle());
+      navigator.mediaSession.setActionHandler('nexttrack', () => this.next());
+      navigator.mediaSession.setActionHandler('previoustrack', () => this.prev());
+      navigator.mediaSession.setActionHandler('seekto', d => {
+        if (d.seekTime != null) this.audio.currentTime = d.seekTime;
+      });
+    } catch (_) { /* unsupported */ }
+  },
+
+  /** Sync every player-bound DOM node. */
+  updateUI() {
+    const a = this.audio;
+    const t = this.current;
+
+    const set = (sel, val) => $$(sel).forEach(el => { el.textContent = val; });
+
+    set('[data-p="title"]', t ? t.title : '—');
+    set('[data-p="sub"]',   t ? [t.reciter_name, t.language].filter(Boolean).join(' · ') : '');
+    set('[data-p="time-cur"]', fmtTime(a.currentTime));
+    set('[data-p="time-dur"]', fmtTime(a.duration));
+
+    const pct = (a.duration && isFinite(a.duration))
+      ? (a.currentTime / a.duration) * 100 : 0;
+    $$('[data-p="bar"]').forEach(el => el.style.width = pct + '%');
+
+    const seeking = a.seeking;
+    $$('[data-p="seek"]').forEach(el => {
+      if (document.activeElement !== el) el.value = Math.round(pct * 10);
+    });
+
+    const playing = !a.paused && !a.ended && a.readyState > 2;
+    $$('[data-p="play-icon"]').forEach(el => el.hidden = playing);
+    $$('[data-p="pause-icon"]').forEach(el => el.hidden = !playing);
+
+    $$('[data-action="toggle-repeat"]').forEach(el => {
+      el.setAttribute('aria-pressed', String(a.loop));
+      el.setAttribute('aria-label', a.loop ? 'Turn repeat off' : 'Repeat this recitation');
+      el.title = a.loop ? 'Repeat on' : 'Repeat off';
+      el.classList.toggle('active', a.loop);
+    });
+
+    // Cover art
+    const coverHTML = t
+      ? (t.cover_url ? `<img src="${esc(t.cover_url)}" alt="">` : esc(initials(t.reciter_name || t.title)))
+      : '';
+    $$('[data-p="cover"]').forEach(el => { el.innerHTML = coverHTML; });
+
+    // Favourite state
+    const fav = this.isFavourite();
+    $$('[data-p="fav-ico"]').forEach(el => {
+      el.style.color = fav ? 'var(--gold)' : '';
+      const svg = el.querySelector('svg');
+      if (svg) svg.setAttribute('fill', fav ? 'currentColor' : 'none');
+    });
+
+    // Highlight active card
+    $$('[data-play]').forEach(el => {
+      el.classList.toggle('is-active', !!t && el.dataset.play === t.id);
+    });
+
+    // Chapters panel for audiobooks
+    this.renderChapters();
+  },
+
+  /** Render the chapter list inside the full player. */
+  renderChapters() {
+    const box = $('#fp-chapters');
+    if (!box) return;
+    const chapters = this.current?.chapters;
+    if (!chapters || !chapters.length) {
+      box.innerHTML = `<p style="font-size:12px;color:var(--faint);padding:8px 4px">No chapters for this item.</p>`;
+      return;
+    }
+    box.innerHTML = chapters.map(ch => `
+      <button class="chapter-row ${this.current.chapterIndex === ch.chapter_number ? 'active' : ''}"
+              data-action="play-chapter" data-chapter="${esc(ch.chapter_number)}">
+        <i data-lucide="list-music" style="width:15px;height:15px"></i>
+        <span style="flex:1">${esc(ch.title || ('Chapter ' + ch.chapter_number))}</span>
+      </button>`).join('');
+    icons();
+  }
+};
+
+/* ----------------------------------------------------------------
+   8. ROUTER
+   ---------------------------------------------------------------- */
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, '') || 'splash';
+  const [name, qs] = raw.split('?');
+  return {
+    name: name || 'home',
+    params: Object.fromEntries(new URLSearchParams(qs || ''))
+  };
+}
+
+function navigate(path) { location.hash = '#/' + path; }
+
+let splashTimerId = null;
+function renderSplash() {
+  setView(`
+    <section class="entry-screen splash-only">
+      <img class="splash-logo" src="Luxurious%20Golden%20Calligraphic%20N%20Icon.png" alt="Noor logo" />
+    </section>
+  `);
+  clearTimeout(splashTimerId);
+  splashTimerId = setTimeout(() => {
+    if (parseHash().name !== 'splash') return;
+    const onboardingComplete = LS.get('onboarding-complete', false);
+    navigate(onboardingComplete || State.user || State.demoUser
+      ? 'home'
+      : 'onboarding?step=1');
+  }, 1200);
+}
+
+function renderOnboarding(params) {
+  const parsedStep = parseInt(params.step || '1', 10);
+  const step = Number.isFinite(parsedStep) ? Math.min(3, Math.max(1, parsedStep)) : 1;
+  const pages = [
+    {
+      icon: 'headphones',
+      title: 'Tilawat and recitations',
+      copy: "Listen to Qur'an recitations and discover voices from Noor's featured Huffaz."
+    },
+    {
+      icon: 'mic-2',
+      title: "Qasa'id and lectures",
+      copy: "Explore Qasa'id, Jama'at lectures, and thoughtful talks in one place."
+    },
+    {
+      icon: 'book-open',
+      title: 'Audiobooks and digital library',
+      copy: 'Browse audiobooks and digital publications, then continue reading at your pace.'
+    }
+  ];
+  const page = pages[step - 1];
+
+  setView(`
+    <section class="entry-screen">
+      <div class="entry-content">
+        <div class="entry-brand">
+          <img class="entry-logo" src="Luxurious%20Golden%20Calligraphic%20N%20Icon.png" alt="Noor emblem" />
+          <div class="entry-wordmark"><strong>Noor</strong><span lang="ar" dir="rtl">نور</span></div>
+        </div>
+        <div class="entry-card">
+          <div class="entry-step-icon"><i data-lucide="${page.icon}"></i></div>
+          <p class="entry-kicker">Discover Noor · ${step} of 3</p>
+          <h1>${page.title}</h1>
+          <p class="entry-copy">${page.copy}</p>
+          <div class="entry-dots" aria-label="Page ${step} of 3">
+            ${pages.map((_, index) => `<span class="entry-dot ${index + 1 === step ? 'active' : ''}"></span>`).join('')}
+          </div>
+          <button class="btn primary block" id="intro-next" type="button">
+            ${step === 3 ? 'Continue to Noor' : 'Next'}
+          </button>
+        </div>
+        ${step > 1 ? `<a class="entry-back" href="#/onboarding?step=${step - 1}">Back</a>` : ''}
+      </div>
+    </section>
+  `);
+
+  $('#intro-next').addEventListener('click', () => {
+    if (step === 3) {
+      LS.set('onboarding-complete', true);
+      navigate('home');
+    } else {
+      navigate('onboarding?step=' + (step + 1));
+    }
+  });
+}
+
+/** Highlight the active nav item in both desktop and mobile nav. */
+function setActiveNav(name) {
+  const primary = ['home', 'audio', 'library', 'profile'];
+  const active = primary.includes(name) ? name : null;
+  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === active));
+}
+
+/** Route table. */
+const ROUTES = {
+  splash:   renderSplash,
+  onboarding: renderOnboarding,
+  home:     renderHome,
+  audio:    renderAudio,
+  library:  renderLibrary,
+  profile:  renderProfile,
+  reader:   renderReader,
+  creator:  renderCreator,
+  admin:    renderAdmin
+};
+
+let renderToken = 0;
+async function renderRoute() {
+  const route = parseHash();
+  const token = ++renderToken;
+  const isEntryRoute = ['splash', 'onboarding'].includes(route.name);
+  document.body.classList.toggle('auth-gate', isEntryRoute);
+
+  if (isEntryRoute) {
+    $('#fullplayer').classList.remove('open');
+    $('#nayara-panel').classList.remove('open');
+    document.body.classList.remove('no-scroll');
+    Player.audio.pause();
+    clearTimeout(toastTimer);
+    $('#toast').className = '';
+  }
+
+  if (route.name === 'login') {
+    navigate('home');
+    return;
+  }
+
+  setActiveNav(route.name);
+  document.body.classList.toggle('mobile-home', route.name === 'home');
+
+  const fn = ROUTES[route.name] || renderHome;
+  try {
+    await fn(route.params, token);
+  } catch (err) {
+    console.error('[Noor] route error:', err);
+    if (token === renderToken) {
+      setView(errorState(err?.message || 'Something went wrong.', 'Retry', () => renderRoute()));
+    }
+  }
+  icons();
+}
+
+/* ----------------------------------------------------------------
+   9. SHARED VIEW HELPERS
+   ---------------------------------------------------------------- */
+const view = () => $('#view');
+
+function setView(html) {
+  view().innerHTML = html;
+  icons();
+}
+
+/** Global list currently rendered — used as the playback queue. */
+let activeList = [];
+function setActiveList(list) { activeList = list || []; }
+
+/* --- Reusable markup builders --- */
+
+function trackCard(t) {
+  const sub = [t.reciter_name, t.language].filter(Boolean).join(' · ');
+  const cover = t.cover_url
+    ? `<img src="${esc(t.cover_url)}" alt="">`
+    : esc(initials(t.reciter_name || t.title));
+  return `
+    <button class="card track" data-play="${esc(t.id)}">
+      <span class="cover">${cover}</span>
+      <span class="body">
+        <span class="t">${esc(t.title)}</span>
+        <span class="s">${esc(sub)}</span>
+      </span>
+      <i data-lucide="play" style="width:16px;height:16px;color:var(--faint)"></i>
+    </button>`;
+}
+
+function coverCard(item, kind = 'book') {
+  const art = item.cover_url
+    ? `<img src="${esc(item.cover_url)}" alt="">`
+    : esc(initials(item.title));
+  const sub = kind === 'book'
+    ? (item.author || 'Publication')
+    : (item.author || item.narrator || 'Audiobook');
+  return `
+    <button class="card cover-card" data-open="${kind}" data-id="${esc(item.id)}">
+      <span class="art">${art}</span>
+      <span class="meta">
+        <span class="t">${esc(item.title)}</span>
+        <span class="s">${esc(sub)}</span>
+      </span>
+    </button>`;
+}
+
+function rail(items, kind) {
+  if (!items.length) return '';
+  return `<div class="rail">${items.map(i =>
+    kind === 'track' ? trackCard(i) : coverCard(i, kind)).join('')}</div>`;
+}
+
+function emptyState(title, message, iconName = 'inbox') {
+  return `
+    <div class="state">
+      <div class="ic"><i data-lucide="${iconName}"></i></div>
+      <h3>${esc(title)}</h3>
+      <p>${esc(message)}</p>
+    </div>`;
+}
+
+function errorState(message, actionLabel, action) {
+  window.__noorRetry = action;
+  return `
+    <div class="state">
+      <div class="ic"><i data-lucide="alert-triangle"></i></div>
+      <h3>Something went wrong</h3>
+      <p>${esc(message)}</p>
+      ${actionLabel ? `<button class="btn" data-action="retry">${esc(actionLabel)}</button>` : ''}
+    </div>`;
+}
+
+function skeletonGrid(n = 6) {
+  return `<div class="grid">${Array.from({ length: n }).map(() =>
+    `<div class="skel skel-card"></div>`).join('')}</div>`;
+}
+
+/* ----------------------------------------------------------------
+   10. HOME VIEW
+   ---------------------------------------------------------------- */
+async function renderHome(_params, token) {
+  document.body.classList.add('mobile-home');
+  setView(`
+    <div class="home-chips" aria-label="Audio categories">
+      <button class="home-chip active" data-home-cat="all">All</button>
+      <button class="home-chip" data-home-cat="tilawat">Tilawat</button>
+      <button class="home-chip" data-home-cat="qasaid">Qasa'id</button>
+      <button class="home-chip" data-home-cat="lectures">Lectures</button>
+      <button class="home-chip" data-home-cat="audiobooks">Audiobooks</button>
+    </div>
+    <div id="home-body"><div class="home-loading"></div></div>`);
+
+  $$('[data-home-cat]').forEach(chip => chip.addEventListener('click', () => {
+    navigate(chip.dataset.homeCat === 'all' ? 'audio' : 'audio?cat=' + encodeURIComponent(chip.dataset.homeCat));
+  }));
+
+  let tracks, books, audiobooks, creators, categories;
+  try {
+    [tracks, books, audiobooks, creators, categories] = await Promise.all([
+      Data.tracks({ pageSize: 24 }),
+      Data.books({ pageSize: 8 }),
+      Data.audiobooks({ pageSize: 8 }),
+      Data.creators({ limit: 8 }),
+      Data.categories()
+    ]);
+  } catch (err) {
+    if (token !== renderToken) return;
+    $('#home-body').innerHTML = errorState(err.message || 'Could not load content.');
+    return;
+  }
+  if (token !== renderToken) return;
+
+  const all = tracks.items;
+  setActiveList(all);
+
+  const tilawat   = all.filter(t => t.category === 'tilawat').slice(0, 10);
+  const qasaid    = all.filter(t => t.category === 'qasaid').slice(0, 10);
+  const lectures  = all.filter(t => t.category === 'lectures').slice(0, 10);
+  const recent    = all.slice(0, 8);
+
+  const continueItem = State.history[0]
+    ? all.find(t => t.id === State.history[0].id)
+    : null;
+
+  const html = `
+    ${creators.length ? `
+    <section class="home-featured">
+      <div class="home-section-head"><h2>Featured Reciter</h2><a href="#/audio?cat=reciters">See all</a></div>
+      <div class="huffaz-grid">
+        ${creators.slice(0, 1).map(c => `
+          <div class="huffaz-card">
+            <span class="huffaz-avatar">${esc(initials(c.display_name))}</span>
+            <strong>${esc(c.display_name)}</strong><small>${esc(c.category || 'Reciter')}</small>
+          </div>`).join('')}
+      </div>
+    </section>` : ''}
+
+    <section class="home-lectures">
+      <div class="home-section-head"><h2>Recitations</h2><a href="#/audio">Browse</a></div>
+      ${all.length ? all.map(track => `
+        <button class="lecture-row" data-play="${esc(track.id)}">
+          <span class="lecture-ar">${esc(initials(track.reciter_name || track.title))}</span>
+          <span class="lecture-meta"><strong>${esc(track.title)}</strong><small>${esc(track.reciter_name || 'Noor Audio')}${track.duration_seconds ? ' · ' + fmtTime(track.duration_seconds) : ''}</small></span>
+          <span class="lecture-actions"><b class="lecture-play"><i data-lucide="play"></i></b></span>
+        </button>`).join('') : emptyState('No test audio', 'The test recording will appear here when available.', 'headphones')}
+    </section>`;
+
+  $('#home-body').innerHTML = html;
+  icons();
+  Player.updateUI();
+  $('#mini').hidden = false;
+  $('[data-p="title"]').textContent = tilawat[0]?.title || 'Noor Audio';
+  $('[data-p="sub"]').textContent = tilawat[0]?.reciter_name || '';
+  $('[data-p="cover"]').textContent = initials(tilawat[0]?.reciter_name || tilawat[0]?.title || 'Noor');
+  $('[data-p="bar"]').style.width = '0%';
+}
+
+/* ----------------------------------------------------------------
+   11. AUDIO VIEW
+   ---------------------------------------------------------------- */
+const AUDIO_TABS = [
+  { key: 'all',        label: 'All' },
+  { key: 'tilawat',    label: 'Tilawat' },
+  { key: 'qasaid',     label: "Qasa'id" },
+  { key: 'lectures',   label: 'Lectures' },
+  { key: 'audiobooks', label: 'Audiobooks' },
+  { key: 'reciters',   label: 'Reciters' }
+];
+
+let audioState = { tab: 'all', search: '', language: '', page: 0 };
+
+async function renderAudio(params, token) {
+  if (params.cat) audioState.tab = params.cat;
+  if (params.search) audioState.search = params.search;
+  audioState.page = 0;
+
+  setView(`
+    <h1 style="font-size:20px;font-weight:600;margin-bottom:16px">Audio</h1>
+    <div class="search">
+      <i data-lucide="search"></i>
+      <input id="audio-search" placeholder="Search titles, reciters…" value="${esc(audioState.search)}" />
+    </div>
+    <div class="tabs">
+      ${AUDIO_TABS.map(t => `
+        <button class="tab ${audioState.tab === t.key ? 'active' : ''}" data-audio-tab="${t.key}">
+          ${esc(t.label)}
+        </button>`).join('')}
+    </div>
+    <div style="margin-bottom:16px">
+      <select id="audio-lang" class="chip" style="padding:9px 14px">
+        <option value="">All languages</option>
+        <option value="Arabic">Arabic</option>
+        <option value="English">English</option>
+        <option value="Urdu">Urdu</option>
+        <option value="Bengali">Bengali</option>
+      </select>
+    </div>
+    <div id="audio-body">${skeletonGrid(6)}</div>`);
+
+  $('#audio-search').addEventListener('input', debounce(e => {
+    audioState.search = e.target.value.trim();
+    audioState.page = 0;
+    loadAudioList(token);
+  }, 320));
+
+  $('#audio-lang').addEventListener('change', e => {
+    audioState.language = e.target.value;
+    audioState.page = 0;
+    loadAudioList(token);
+  });
+
+  $$('[data-audio-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audioState.tab = btn.dataset.audioTab;
+      $$('[data-audio-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      audioState.page = 0;
+      loadAudioList(token);
+    });
+  });
+
+  loadAudioList(token);
+}
+
+async function loadAudioList(token) {
+  const body = $('#audio-body');
+  if (!body) return;
+  body.innerHTML = skeletonGrid(6);
+
+  try {
+    if (audioState.tab === 'reciters') {
+      const creators = await Data.creators({ limit: 40 });
+      if (token !== renderToken) return;
+      body.innerHTML = creators.length
+        ? `<div class="grid">${creators.map(c => `
+            <div class="card" style="padding:16px">
+              <div style="font-size:14px;font-weight:600">${esc(c.display_name)}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">
+                ${esc(c.category || 'Reciter')}${c.city ? ' · ' + esc(c.city) : ''}
+              </div>
+            </div>`).join('')}</div>`
+        : emptyState('No reciters yet', 'Verified reciters will be listed here.', 'users');
+      icons();
+      return;
+    }
+
+    if (audioState.tab === 'audiobooks') {
+      const res = await Data.audiobooks({ pageSize: 24 });
+      if (token !== renderToken) return;
+      body.innerHTML = res.items.length
+        ? `<div class="grid">${res.items.map(a => coverCard(a, 'audiobook')).join('')}</div>`
+        : emptyState('No audiobooks yet', 'Audiobooks will appear here after review.', 'headphones');
+      icons();
+      return;
+    }
+
+    const res = await Data.tracks({
+      category: audioState.tab === 'all' ? undefined : audioState.tab,
+      search: audioState.search || undefined,
+      language: audioState.language || undefined,
+      pageSize: 24
+    });
+
+    if (token !== renderToken) return;
+    setActiveList(res.items);
+
+    body.innerHTML = res.items.length
+      ? `<div class="grid">${res.items.map(trackCard).join('')}</div>
+         ${res.total > res.items.length
+           ? `<p style="text-align:center;font-size:12px;color:var(--faint);margin-top:20px">
+                Showing ${res.items.length} of ${res.total}</p>` : ''}`
+      : emptyState('No audio found',
+          'Try a different search term, category or language.', 'search-x');
+
+    icons();
+    Player.updateUI();
+  } catch (err) {
+    if (token !== renderToken) return;
+    body.innerHTML = errorState(err.message || 'Could not load audio.');
+  }
+}
+
+/* ----------------------------------------------------------------
+   12. LIBRARY VIEW
+   ---------------------------------------------------------------- */
+const LIB_TABS = [
+  { key: 'books',        label: 'Books' },
+  { key: 'publications', label: 'Publications' },
+  { key: 'audiobooks',   label: 'Audiobooks' },
+  { key: 'saved',        label: 'Saved' },
+  { key: 'downloads',    label: 'Downloads' },
+  { key: 'reading',      label: 'Reading history' },
+  { key: 'listening',    label: 'Listening history' }
+];
+
+async function renderLibrary(params, token) {
+  const tab = params.tab || 'books';
+
+  setView(`
+    <h1 style="font-size:20px;font-weight:600;margin-bottom:16px">Library</h1>
+    <div class="tabs">
+      ${LIB_TABS.map(t => `
+        <a class="tab ${tab === t.key ? 'active' : ''}" href="#/library?tab=${t.key}">${esc(t.label)}</a>`).join('')}
+    </div>
+    <div id="lib-body">${skeletonGrid(4)}</div>`);
+
+  const body = $('#lib-body');
+
+  try {
+    if (tab === 'books' || tab === 'publications') {
+      const res = await Data.books({
+        type: tab === 'books' ? 'book' : 'publication',
+        pageSize: 24
+      });
+      if (token !== renderToken) return;
+      body.innerHTML = res.items.length
+        ? `<div class="grid">${res.items.map(b => coverCard(b, 'book')).join('')}</div>`
+        : emptyState(
+            tab === 'books' ? 'No books yet' : 'No publications yet',
+            'Approved digital publications will be listed here.', 'book-open');
+    }
+
+    else if (tab === 'audiobooks') {
+      const res = await Data.audiobooks({ pageSize: 24 });
+      if (token !== renderToken) return;
+      body.innerHTML = res.items.length
+        ? `<div class="grid">${res.items.map(a => coverCard(a, 'audiobook')).join('')}</div>`
+        : emptyState('No audiobooks yet', 'Audiobooks will appear after review.', 'headphones');
+    }
+
+    else if (tab === 'saved') {
+      const favs = State.favourites;
+      if (!favs.length) {
+        body.innerHTML = emptyState('Nothing saved yet',
+          'Tap the heart on any track to save it for later.', 'heart');
+      } else {
+        setActiveList(favs);
+        body.innerHTML = `<div class="grid">${favs.map(trackCard).join('')}</div>`;
+      }
+    }
+
+    else if (tab === 'downloads') {
+      body.innerHTML = emptyState('Offline downloads',
+        'Offline audio downloads are not enabled in this build. The app shell is cached by the service worker so Noor opens without a connection.',
+        'download-cloud');
+    }
+
+    else if (tab === 'reading') {
+      const entries = Object.entries(State.reading)
+        .sort((a, b) => b[1].updatedAt - a[1].updatedAt);
+      if (!entries.length) {
+        body.innerHTML = emptyState('No reading history',
+          'Books you open will be remembered on this device.', 'book-marked');
+      } else {
+        body.innerHTML = entries.map(([id, info]) => `
+          <div class="list-row">
+            <div class="lr-body">
+              <div class="lr-title">${esc(info.title || 'Book')}</div>
+              <div class="lr-sub">Page ${esc(info.page)} of ${esc(info.total || '?')} · ${new Date(info.updatedAt).toLocaleDateString()}</div>
+            </div>
+            <div class="lr-actions">
+              <button class="btn" data-open="book" data-id="${esc(id)}">Resume</button>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    else if (tab === 'listening') {
+      if (!State.history.length) {
+        body.innerHTML = emptyState('No listening history',
+          'Tracks you play will appear here.', 'history');
+      } else {
+        body.innerHTML = State.history.map(h => `
+          <div class="list-row">
+            <div class="lr-body">
+              <div class="lr-title">${esc(h.title)}</div>
+              <div class="lr-sub">${esc(h.reciter_name || '')} · ${new Date(h.at).toLocaleString()}</div>
+            </div>
+            <div class="lr-actions">
+              <button class="btn" data-play="${esc(h.id)}">Play</button>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    icons();
+    Player.updateUI();
+  } catch (err) {
+    if (token !== renderToken) return;
+    body.innerHTML = errorState(err.message || 'Could not load library.');
+  }
+}
+
+/* ----------------------------------------------------------------
+   13. PDF READER VIEW
+   ---------------------------------------------------------------- */
+const Reader = {
+  pdf: null,
+  book: null,
+  page: 1,
+  total: 0,
+  scale: 1.25,
+  rendering: false
+};
+
+async function renderReader(params, token) {
+  const bookId = params.book;
+  if (!bookId) {
+    setView(emptyState('No book selected', 'Open a book from the Library.', 'book-open'));
+    return;
+  }
+
+  setView(`
+    <div class="reader">
+      <div class="reader-bar">
+        <button class="icon-btn" data-action="reader-prev" aria-label="Previous page">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <span class="pg" data-p="reader-page">– / –</span>
+        <button class="icon-btn" data-action="reader-next" aria-label="Next page">
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <span class="spacer"></span>
+        <button class="icon-btn" data-action="reader-zoom-out" aria-label="Zoom out">
+          <i data-lucide="zoom-out"></i>
+        </button>
+        <button class="icon-btn" data-action="reader-zoom-in" aria-label="Zoom in">
+          <i data-lucide="zoom-in"></i>
+        </button>
+        <button class="icon-btn" data-action="reader-fullscreen" aria-label="Fullscreen">
+          <i data-lucide="maximize"></i>
+        </button>
+        <button class="icon-btn" data-action="reader-bookmark" aria-label="Bookmark">
+          <i data-lucide="bookmark"></i>
+        </button>
+      </div>
+      <div class="reader-canvas-wrap" id="reader-wrap">
+        <canvas id="pdf-canvas"></canvas>
+      </div>
+    </div>`);
+
+  let book;
+  try {
+    book = await Data.book(bookId);
+  } catch (err) {
+    if (token !== renderToken) return;
+    setView(errorState(err.message || 'Could not load this book.'));
+    return;
+  }
+  if (token !== renderToken) return;
+
+  if (!book || !book.file_url) {
+    setView(`
+      <div class="reader-bar">
+        <button class="icon-btn" data-action="go-library"><i data-lucide="arrow-left"></i></button>
+        <span class="pg">${esc(book?.title || 'Book')}</span>
+      </div>
+      ${emptyState('PDF not available',
+        'This title does not have a readable file attached yet. Reading support for EPUB is planned for a future release.',
+        'file-question')}`);
+    return;
+  }
+
+  Reader.book = book;
+  Reader.page = State.reading[bookId]?.page || 1;
+
+  const canvas = $('#pdf-canvas');
+  if (!window.pdfjsLib) {
+    setView(errorState('PDF.js failed to load. Check your network connection.'));
+    return;
+  }
+
+  try {
+    const loadingTask = pdfjsLib.getDocument({
+      url: book.file_url,
+      // If the bucket is private, use a signed URL from Supabase instead.
+    });
+    Reader.pdf = await loadingTask.promise;
+    Reader.total = Reader.pdf.numPages;
+    if (Reader.page > Reader.total) Reader.page = Reader.total;
+    await renderPdfPage();
+  } catch (err) {
+    if (token !== renderToken) return;
+    setView(errorState('Could not open the PDF: ' + (err.message || 'unknown error')));
+  }
+}
+
+async function renderPdfPage() {
+  if (!Reader.pdf || Reader.rendering) return;
+  Reader.rendering = true;
+  try {
+    const page = await Reader.pdf.getPage(Reader.page);
+    const canvas = $('#pdf-canvas');
+    if (!canvas) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const viewport = page.getViewport({ scale: Reader.scale });
+
+    canvas.width = Math.floor(viewport.width * dpr);
+    canvas.height = Math.floor(viewport.height * dpr);
+    canvas.style.width = Math.floor(viewport.width) + 'px';
+    canvas.style.height = Math.floor(viewport.height) + 'px';
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    const label = $('[data-p="reader-page"]');
+    if (label) label.textContent = `${Reader.page} / ${Reader.total}`;
+
+    saveReadingProgress();
+  } finally {
+    Reader.rendering = false;
+  }
+}
+
+/** Persist reading position locally and (if signed in) to Supabase. */
+function saveReadingProgress() {
+  const id = Reader.book?.id;
+  if (!id) return;
+  State.reading[id] = {
+    page: Reader.page,
+    total: Reader.total,
+    title: Reader.book.title,
+    updatedAt: Date.now()
+  };
+  LS.set('reading', State.reading);
+
+  if (supa && State.user) {
+    supa.from('reading_progress').upsert({
+      user_id: State.user.id,
+      book_id: id,
+      current_page: Reader.page,
+      total_pages: Reader.total,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,book_id' }).then(() => {}, () => {});
+  }
+}
+
+function readerGo(delta) {
+  const next = Reader.page + delta;
+  if (next < 1 || next > Reader.total) return;
+  Reader.page = next;
+  renderPdfPage();
+}
+
+function readerZoom(delta) {
+  Reader.scale = Math.min(3, Math.max(0.5, Reader.scale + delta));
+  renderPdfPage();
+}
+
+function readerBookmark() {
+  const id = Reader.book?.id;
+  if (!id) return;
+  const list = State.bookmarks[id] || [];
+  const exists = list.find(b => b.page === Reader.page);
+  if (exists) {
+    State.bookmarks[id] = list.filter(b => b.page !== Reader.page);
+    toast('Bookmark removed');
+  } else {
+    list.push({ page: Reader.page, label: `Page ${Reader.page}`, createdAt: Date.now() });
+    State.bookmarks[id] = list;
+    toast('Page bookmarked', 'ok');
+  }
+  LS.set('bookmarks', State.bookmarks);
+
+  if (supa && State.user) {
+    supa.from('bookmarks').upsert({
+      user_id: State.user.id,
+      book_id: id,
+      page: Reader.page
+    }, { onConflict: 'user_id,book_id,page' }).then(() => {}, () => {});
+  }
+}
+
+/* ----------------------------------------------------------------
+   14. PROFILE VIEW
+   ---------------------------------------------------------------- */
+async function renderProfile() {
+  const accountEmail = State.user?.email || State.demoUser?.email;
+  const signedIn = !!accountEmail;
+  const accountName = State.profile?.full_name || accountEmail || 'Guest';
+  const adminLink = State.isAdmin
+    ? `<a class="kv" href="#/admin"><span class="k">Admin dashboard</span><span class="v">Open →</span></a>`
+    : '';
+
+  setView(`
+    <h1 style="font-size:20px;font-weight:600;margin-bottom:18px">Profile</h1>
+
+    <div class="card" style="padding:18px;margin-bottom:22px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:48px;height:48px;border-radius:50%;background:var(--surface-3);
+             display:flex;align-items:center;justify-content:center;color:var(--gold);
+             font-family:'Amiri',serif;font-size:20px">${signedIn ? esc(initials(accountName)) : 'N'}</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">
+            ${esc(accountName)}
+          </div>
+          <div style="font-size:12px;color:var(--muted)">
+            ${State.user ? 'Signed in' : State.demoUser ? 'Local demo account' : 'Browsing without an account'}
+          </div>
+        </div>
+      </div>
+      ${signedIn
+        ? `${State.demoUser && !State.user ? `<a class="btn block" style="margin-top:16px" href="#/creator">Optional creator verification</a>` : ''}
+           <button class="btn block" style="margin-top:10px" data-action="sign-out">Sign out</button>`
+        : `<a class="btn primary block" style="margin-top:16px" href="#/creator">Creator sign in / register</a>`}
+    </div>
+
+    <section class="section">
+      <div class="section-head"><h2>Audio settings</h2></div>
+      <div class="card" style="padding:6px 18px">
+        <div class="kv">
+          <span class="k">Default playback speed</span>
+          <span class="v">
+            <select id="set-rate" style="background:var(--surface-2);border:1px solid var(--line);
+              border-radius:9px;padding:6px 10px;font-size:12.5px">
+              ${[0.75, 1, 1.25, 1.5, 1.75, 2].map(r =>
+                `<option value="${r}" ${State.settings.rate === r ? 'selected' : ''}>${r}×</option>`).join('')}
+            </select>
+          </span>
+        </div>
+        <div class="kv">
+          <span class="k">Skip interval</span>
+          <span class="v">${State.settings.skipSeconds}s</span>
+        </div>
+        <div class="kv">
+          <span class="k">Autoplay next</span>
+          <span class="v">
+            <input type="checkbox" id="set-autoplay" ${State.settings.autoplayNext ? 'checked' : ''} />
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Reading preferences</h2></div>
+      <div class="card" style="padding:6px 18px">
+        <div class="kv">
+          <span class="k">Default zoom</span>
+          <span class="v">
+            <select id="set-zoom" style="background:var(--surface-2);border:1px solid var(--line);
+              border-radius:9px;padding:6px 10px;font-size:12.5px">
+              ${[1, 1.25, 1.5, 2].map(z =>
+                `<option value="${z}" ${State.settings.fontSize === z * 100 ? 'selected' : ''}>${z}×</option>`).join('')}
+            </select>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Offline storage</h2></div>
+      <div class="card" style="padding:6px 18px">
+        <div class="kv"><span class="k">Saved progress entries</span>
+          <span class="v">${Object.keys(State.progress).length}</span></div>
+        <div class="kv"><span class="k">Reading history entries</span>
+          <span class="v">${Object.keys(State.reading).length}</span></div>
+        <div class="kv"><span class="k">Favourites</span>
+          <span class="v">${State.favourites.length}</span></div>
+      </div>
+      <button class="btn block" style="margin-top:12px" data-action="clear-local">
+        Clear device data
+      </button>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>About Noor</h2></div>
+      <div class="card" style="padding:6px 18px">
+        <div class="kv"><span class="k">Version</span><span class="v">1.0.0</span></div>
+        <div class="kv"><span class="k">Backend</span>
+          <span class="v">${IS_CONFIGURED ? 'Supabase connected' : 'Not configured'}</span></div>
+        ${adminLink}
+        <a class="kv" href="#/creator"><span class="k">${State.demoUser && !State.user ? 'Creator verification' : 'Creator dashboard'}</span><span class="v">Open →</span></a>
+      </div>
+    </section>
+  `);
+
+  // Bind settings controls
+  $('#set-rate')?.addEventListener('change', e => {
+    Player.setRate(parseFloat(e.target.value));
+    toast('Playback speed updated');
+  });
+  $('#set-autoplay')?.addEventListener('change', e => {
+    State.settings.autoplayNext = e.target.checked;
+    saveSettings();
+  });
+  $('#set-zoom')?.addEventListener('change', e => {
+    State.settings.fontSize = parseFloat(e.target.value) * 100;
+    saveSettings();
+    toast('Default zoom updated');
+  });
+}
+
+/* ----------------------------------------------------------------
+   15. CREATOR VIEW — auth, application, dashboard, uploads
+   ---------------------------------------------------------------- */
+let creatorState = { mode: 'dashboard' };
+
+function renderDemoCreatorKyc() {
+  setView(`
+    <section class="page">
+      <a class="btn" href="#/profile"><i data-lucide="arrow-left"></i> Profile</a>
+      <div class="section" style="margin-top:24px">
+        <span class="pill gold">Optional creator verification</span>
+        <h1 style="font-size:22px;font-weight:600;margin:12px 0 8px">Creator KYC preview</h1>
+        <p style="font-size:13px;color:var(--muted)">
+          Verification is for creators who want to publish Tilawat, Qasa'id, and lectures on Noor.
+        </p>
+      </div>
+      <div class="card" style="padding:18px">
+        <div class="section-head"><h2>Verification steps</h2></div>
+        <div class="creator-demo-list">
+          <div class="creator-demo-item"><i data-lucide="user-check"></i><span>Confirm your creator title and Jama'at affiliation</span></div>
+          <div class="creator-demo-item"><i data-lucide="shield-check"></i><span>Have credentials reviewed by the Noor team</span></div>
+          <div class="creator-demo-item"><i data-lucide="mic"></i><span>Provide a recitation sample when real verification is enabled</span></div>
+        </div>
+        <p class="entry-note">Preview only: this demo does not collect names, ID documents, or voice recordings.</p>
+        <button class="btn primary block" style="margin-top:18px" data-action="complete-demo-kyc">
+          Finish preview
+        </button>
+        <a class="btn block" style="margin-top:10px" href="#/home">Not now</a>
+      </div>
+    </section>
+  `);
+}
+
+async function renderCreator() {
+  if (!State.user && State.demoUser) {
+    renderDemoCreatorKyc();
+    return;
+  }
+
+  if (!IS_CONFIGURED) {
+    setView(`
+      <h1 style="font-size:20px;font-weight:600;margin-bottom:16px">Creator</h1>
+      ${emptyState('Creator tools require Supabase',
+        'Connect your Supabase project to enable creator registration, verification and uploads.',
+        'plug-zap')}`);
+    return;
+  }
+
+  if (!State.user) {
+    renderCreatorAuth();
+    return;
+  }
+
+  // Signed in → load creator record + submissions
+  setView(`
+    <h1 style="font-size:20px;font-weight:600;margin-bottom:16px">Creator dashboard</h1>
+    <div id="creator-body">${skeletonGrid(2)}</div>`);
+
+  const body = $('#creator-body');
+
+  try {
+    const [{ data: creator, error: cErr }, { data: tracks, error: tErr }] = await Promise.all([
+      supa.from('creators').select('*').eq('user_id', State.user.id).maybeSingle(),
+      supa.from('audio_tracks').select('*').eq('owner_id', State.user.id)
+        .order('created_at', { ascending: false })
+    ]);
+    if (cErr) throw cErr;
+    if (tErr) throw tErr;
+
+    const activeCount = (tracks || []).filter(t =>
+      ['pending_review', 'approved', 'published'].includes(t.status)).length;
+
+    body.innerHTML = `
+      <div class="card" style="padding:18px;margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div>
+            <div style="font-size:14px;font-weight:600">
+              ${esc(creator?.display_name || State.profile?.full_name || State.user.email)}
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">
+              ${creator ? (creator.verified ? 'Verified creator' : 'Verification pending') : 'No creator profile yet'}
+            </div>
+          </div>
+          <span class="badge ${creator?.verified ? 'approved' : 'pending_review'}">
+            ${creator?.verified ? 'Verified' : 'Pending'}
+          </span>
+        </div>
+        <div style="margin-top:16px">
+          <div style="font-size:12.5px;color:var(--muted)">Your audio submissions</div>
+          <div style="font-size:18px;font-weight:600;margin-top:4px">
+            ${activeCount} / 5
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${(activeCount / 5) * 100}%"></div>
+          </div>
+          <div style="font-size:11px;color:var(--faint);margin-top:8px">
+            Pending and approved submissions count towards your five slots.
+            Rejected submissions release their slot.
+          </div>
+        </div>
+      </div>
+
+      ${!creator ? `
+        <section class="section">
+          <div class="section-head"><h2>Apply to become a creator</h2></div>
+          <div class="card" style="padding:18px">
+            <form id="creator-apply-form">
+              <div class="row two">
+                <div class="field">
+                  <label for="ca-name">Full name</label>
+                  <input id="ca-name" required />
+                </div>
+                <div class="field">
+                  <label for="ca-cat">Creator category</label>
+                  <select id="ca-cat" required>
+                    <option value="">Select…</option>
+                    <option value="hafiz">Hafiz</option>
+                    <option value="qari">Qari</option>
+                    <option value="murabbi">Murabbi</option>
+                    <option value="author">Author</option>
+                    <option value="narrator">Narrator</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row two">
+                <div class="field">
+                  <label for="ca-city">City</label>
+                  <input id="ca-city" />
+                </div>
+                <div class="field">
+                  <label for="ca-branch">Jama'at branch</label>
+                  <input id="ca-branch" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="ca-contact">Contact details</label>
+                <input id="ca-contact" placeholder="Email or phone" required />
+              </div>
+              <div class="field">
+                <label for="ca-docs">Verification documents</label>
+                <input id="ca-docs" type="file" accept="application/pdf,image/*" />
+                <div class="hint">Uploaded to a private bucket. Never shown publicly.</div>
+              </div>
+              <button class="btn primary block" type="submit">Submit application</button>
+            </form>
+          </div>
+        </section>` : ''}
+
+      <section class="section">
+        <div class="section-head"><h2>Upload audio</h2></div>
+        <div class="card" style="padding:18px">
+          <form id="upload-form">
+            <div class="field">
+              <label for="up-title">Title</label>
+              <input id="up-title" required />
+            </div>
+            <div class="row two">
+              <div class="field">
+                <label for="up-cat">Category</label>
+                <select id="up-cat" required>
+                  <option value="tilawat">Tilawat</option>
+                  <option value="qasaid">Qasa'id</option>
+                  <option value="lectures">Lectures</option>
+                  <option value="audiobooks">Audiobooks</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="up-lang">Language</label>
+                <select id="up-lang">
+                  <option>Arabic</option>
+                  <option>English</option>
+                  <option>Urdu</option>
+                  <option>Bengali</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="up-desc">Description</label>
+              <textarea id="up-desc"></textarea>
+            </div>
+            <div class="row two">
+              <div class="field">
+                <label for="up-reciter">Reciter / narrator</label>
+                <input id="up-reciter" />
+              </div>
+              <div class="field">
+                <label for="up-surah">Surah / topic / chapter</label>
+                <input id="up-surah" />
+              </div>
+            </div>
+            <div class="row two">
+              <div class="field">
+                <label for="up-cover">Cover image</label>
+                <input id="up-cover" type="file" accept="image/*" />
+              </div>
+              <div class="field">
+                <label for="up-audio">Audio file (MP3 or WAV)</label>
+                <input id="up-audio" type="file" accept="audio/mpeg,audio/wav,.mp3,.wav" required />
+              </div>
+            </div>
+            <div class="progress-track" id="up-progress-track" hidden>
+              <div class="progress-fill" id="up-progress"></div>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px" id="up-status"></div>
+            <button class="btn primary block" type="submit" style="margin-top:14px" id="up-submit">
+              Upload for review
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Submission history</h2></div>
+        <div id="submission-list">
+          ${(tracks || []).length
+            ? tracks.map(t => `
+                <div class="list-row">
+                  <div class="lr-body">
+                    <div class="lr-title">${esc(t.title)}</div>
+                    <div class="lr-sub">${esc(t.category || '')} · ${new Date(t.created_at).toLocaleDateString()}</div>
+                  </div>
+                  <span class="badge ${esc(t.status)}">${esc(String(t.status).replace('_', ' '))}</span>
+                </div>`).join('')
+            : emptyState('No submissions yet',
+                'Upload your first audio track to get started.', 'upload-cloud')}
+        </div>
+      </section>`;
+
+    icons();
+    bindCreatorForms();
+
+  } catch (err) {
+    body.innerHTML = errorState(err.message || 'Could not load creator dashboard.');
+  }
+}
+
+/** Sign-in / registration screen for creators. */
+function renderCreatorAuth() {
+  setView(`
+    <h1 style="font-size:20px;font-weight:600;margin-bottom:16px">Creator access</h1>
+    <div class="tabs">
+      <button class="tab active" data-auth-tab="login">Sign in</button>
+      <button class="tab" data-auth-tab="register">Register</button>
+    </div>
+    <div class="card" style="padding:18px" id="auth-card"></div>`);
+
+  const card = $('#auth-card');
+
+  function showLogin() {
+    card.innerHTML = `
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" />
+        </div>
+        <button class="btn primary block" type="submit">Sign in</button>
+      </form>`;
+    $('#login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!supa) return toast('Supabase is not configured.', 'err');
+      const btn = e.target.querySelector('button');
+      btn.disabled = true; btn.textContent = 'Signing in…';
+      const { error } = await supa.auth.signInWithPassword({
+        email: $('#login-email').value.trim(),
+        password: $('#login-password').value
+      });
+      btn.disabled = false; btn.textContent = 'Sign in';
+      if (error) return toast(error.message, 'err');
+      toast('Signed in', 'ok');
+      renderRoute();
+    });
+  }
+
+  function showRegister() {
+    card.innerHTML = `
+      <form id="register-form">
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" required />
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" required minlength="8" autocomplete="new-password" />
+          <div class="hint">Minimum 8 characters.</div>
+        </div>
+        <button class="btn primary block" type="submit">Create account</button>
+      </form>`;
+    $('#register-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!supa) return toast('Supabase is not configured.', 'err');
+      const btn = e.target.querySelector('button');
+      btn.disabled = true; btn.textContent = 'Creating…';
+      const { error } = await supa.auth.signUp({
+        email: $('#reg-email').value.trim(),
+        password: $('#reg-password').value,
+        options: { data: { full_name: $('#reg-name').value.trim() } }
+      });
+      btn.disabled = false; btn.textContent = 'Create account';
+      if (error) return toast(error.message, 'err');
+      toast('Account created — check your email to confirm.', 'ok');
+    });
+  }
+
+  $$('[data-auth-tab]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('[data-auth-tab]').forEach(t => t.classList.toggle('active', t === tab));
+      tab.dataset.authTab === 'login' ? showLogin() : showRegister();
+    });
+  });
+
+  showLogin();
+}
+
+/** Bind creator dashboard forms. */
+function bindCreatorForms() {
+  // --- Creator application ---
+  const applyForm = $('#creator-apply-form');
+  if (applyForm) {
+    applyForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!supa || !State.user) return;
+
+      const docsFile = $('#ca-docs').files[0];
+      let docsPath = null;
+
+      try {
+        if (docsFile) {
+          const path = `${State.user.id}/${Date.now()}-${docsFile.name}`;
+          const { error } = await supa.storage
+            .from('verification-documents')
+            .upload(path, docsFile, { upsert: false });
+          if (error) throw error;
+          docsPath = path;
+        }
+
+        const { error } = await supa.from('creator_applications').insert({
+          user_id: State.user.id,
+          full_name: $('#ca-name').value.trim(),
+          category: $('#ca-cat').value,
+          city: $('#ca-city').value.trim(),
+          jamaat_branch: $('#ca-branch').value.trim(),
+          contact: $('#ca-contact').value.trim(),
+          documents_path: docsPath,
+          status: 'pending'
+        });
+        if (error) throw error;
+
+        toast('Application submitted', 'ok');
+        renderRoute();
+      } catch (err) {
+        toast(err.message || 'Could not submit application.', 'err');
+      }
+    });
+  }
+
+  // --- Audio upload ---
+  const uploadForm = $('#upload-form');
+  if (uploadForm) {
+    uploadForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!supa || !State.user) return;
+
+      const audioFile = $('#up-audio').files[0];
+      const coverFile = $('#up-cover').files[0];
+
+      if (!audioFile) return toast('Select an audio file.', 'err');
+      if (!/\.(mp3|wav)$/i.test(audioFile.name)) {
+        return toast('Only MP3 and WAV files are supported.', 'err');
+      }
+
+      const btn = $('#up-submit');
+      const status = $('#up-status');
+      const track = $('#up-progress-track');
+      const fill = $('#up-progress');
+
+      btn.disabled = true;
+      track.hidden = false;
+      status.textContent = 'Uploading…';
+
+      try {
+        // 1. Upload the audio file with real progress via XHR
+        const audioPath = `${State.user.id}/${Date.now()}-${audioFile.name}`;
+        await uploadWithProgress('creator-audio', audioPath, audioFile, pct => {
+          fill.style.width = pct + '%';
+          status.textContent = `Uploading audio… ${Math.round(pct)}%`;
+        });
+
+        // 2. Optional cover
+        let coverUrl = null;
+        if (coverFile) {
+          const coverPath = `${State.user.id}/${Date.now()}-${coverFile.name}`;
+          const { error: cErr } = await supa.storage
+            .from('creator-covers').upload(coverPath, coverFile, { upsert: false });
+          if (cErr) throw cErr;
+          const { data: pub } = supa.storage.from('creator-covers').getPublicUrl(coverPath);
+          coverUrl = pub.publicUrl;
+        }
+
+        // 3. Insert the track with pending_review status.
+        //    The database trigger enforces the 5-slot limit atomically.
+        const { error } = await supa.from('audio_tracks').insert({
+          owner_id: State.user.id,
+          title: $('#up-title').value.trim(),
+          category: $('#up-cat').value,
+          language: $('#up-lang').value,
+          description: $('#up-desc').value.trim(),
+          reciter_name: $('#up-reciter').value.trim(),
+          surah_or_topic: $('#up-surah').value.trim(),
+          audio_url: audioPath,          // stored as a storage path
+          cover_url: coverUrl,
+          status: 'pending_review'
+        });
+        if (error) throw error;
+
+        status.textContent = 'Uploaded — awaiting review.';
+        toast('Submitted for review', 'ok');
+        setTimeout(() => renderRoute(), 700);
+
+      } catch (err) {
+        status.textContent = '';
+        track.hidden = true;
+        toast(err.message || 'Upload failed.', 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+}
+
+/**
+ * Upload a file to Supabase Storage with real progress reporting.
+ * Uses XHR because supabase-js v2 does not expose upload progress.
+ */
+function uploadWithProgress(bucket, path, file, onProgress) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const { data: { session } } = await supa.auth.getSession();
+      const token = session?.access_token;
+      if (!token) return reject(new Error('Not authenticated.'));
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${bucket}/${encodeURIComponent(path)}`);
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
+      xhr.setRequestHeader('x-upsert', 'false');
+      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+      xhr.upload.onprogress = ev => {
+        if (ev.lengthComputable) onProgress((ev.loaded / ev.total) * 100);
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          onProgress(100);
+          resolve(xhr.responseText);
+        } else {
+          reject(new Error('Storage upload failed: ' + xhr.responseText));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Network error during upload.'));
+      xhr.send(file);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+/* ----------------------------------------------------------------
+   16. ADMIN VIEW
+   ---------------------------------------------------------------- */
+async function renderAdmin() {
+  if (!IS_CONFIGURED) {
+    setView(`
+      <h1 style="font-size:20px;font-weight:600;margin-bottom:16px">Admin</h1>
+      ${emptyState('Admin tools require Supabase',
+        'Connect a Supabase project and grant your user the admin role to access moderation tools.',
+        'shield')}`);
+    return;
+  }
+
+  if (!State.user) {
+    setView(emptyState('Admin sign in required',
+      'Sign in with an administrator account to continue.', 'lock'));
+    return;
+  }
+
+  if (!State.isAdmin) {
+    setView(emptyState('Access denied',
+      'Your account does not have administrator permissions. Admin access is verified against the database, not the interface.',
+      'shield-off'));
+    return;
+  }
+
+  setView(`
+    <h1 style="font-size:20px;font-weight:600;margin-bottom:16px">Admin dashboard</h1>
+    <div id="admin-body">${skeletonGrid(4)}</div>`);
+
+  const body = $('#admin-body');
+
+  try {
+    const [
+      { count: pendingAudio },
+      { count: pendingBooks },
+      { count: pendingApps },
+      { count: published },
+      { data: audioQueue, error: aErr },
+      { data: bookQueue, error: bErr },
+      { data: appQueue, error: apErr }
+    ] = await Promise.all([
+      supa.from('audio_tracks').select('*', { count: 'exact', head: true }).eq('status', 'pending_review'),
+      supa.from('books').select('*', { count: 'exact', head: true }).eq('status', 'pending_review'),
+      supa.from('creator_applications').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+      supa.from('audio_tracks').select('*', { count: 'exact', head: true }).eq('status', 'published'),
+      supa.from('audio_tracks').select('*').eq('status', 'pending_review').order('created_at', { ascending: false }).limit(30),
+      supa.from('books').select('*').eq('status', 'pending_review').order('created_at', { ascending: false }).limit(30),
+      supa.from('creator_applications').select('*').eq('status', 'pending').order('created_at', { ascending: false }).limit(30)
+    ]);
+    if (aErr) throw aErr;
+    if (bErr) throw bErr;
+    if (apErr) throw apErr;
+
+    body.innerHTML = `
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${pendingAudio || 0}</div><div class="l">Pending audio</div></div>
+        <div class="stat"><div class="n">${pendingBooks || 0}</div><div class="l">Pending books</div></div>
+        <div class="stat"><div class="n">${pendingApps || 0}</div><div class="l">Creator applications</div></div>
+        <div class="stat"><div class="n">${published || 0}</div><div class="l">Published tracks</div></div>
+      </div>
+
+      <section class="section">
+        <div class="section-head"><h2>Pending audio submissions</h2></div>
+        <div>
+          ${(audioQueue || []).length
+            ? audioQueue.map(item => moderationRow(item, 'audio')).join('')
+            : emptyState('Nothing to review', 'All audio submissions have been processed.', 'check-circle')}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Pending book submissions</h2></div>
+        <div>
+          ${(bookQueue || []).length
+            ? bookQueue.map(item => moderationRow(item, 'book')).join('')
+            : emptyState('Nothing to review', 'All book submissions have been processed.', 'check-circle')}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Creator applications</h2></div>
+        <div>
+          ${(appQueue || []).length
+            ? appQueue.map(item => moderationRow(item, 'application')).join('')
+            : emptyState('No pending applications', 'New creator applications will appear here.', 'user-check')}
+        </div>
+      </section>`;
+
+    icons();
+
+    // Delegate moderation actions
+    body.addEventListener('click', async e => {
+      const approve = e.target.closest('[data-moderate-approve]');
+      const reject  = e.target.closest('[data-moderate-reject]');
+      if (!approve && !reject) return;
+
+      const btn = approve || reject;
+      const id = btn.dataset.id;
+      const type = btn.dataset.type;
+      const approving = !!approve;
+
+      let reason = null;
+      if (!approving) {
+        reason = prompt('Reason for rejection (required):');
+        if (!reason || !reason.trim()) return;
+      }
+
+      btn.disabled = true;
+
+      try {
+        if (type === 'audio') {
+          await supa.from('audio_tracks')
+            .update({ status: approving ? 'published' : 'rejected' })
+            .eq('id', id);
+        } else if (type === 'book') {
+          await supa.from('books')
+            .update({ status: approving ? 'published' : 'rejected' })
+            .eq('id', id);
+        } else if (type === 'application') {
+          await supa.from('creator_applications')
+            .update({ status: approving ? 'approved' : 'rejected' })
+            .eq('id', id);
+
+          if (approving) {
+            const { data: app } = await supa.from('creator_applications')
+              .select('*').eq('id', id).single();
+            if (app) {
+              await supa.from('creators').upsert({
+                user_id: app.user_id,
+                display_name: app.full_name,
+                category: app.category,
+                city: app.city,
+                verified: true
+              }, { onConflict: 'user_id' });
+            }
+          }
+        }
+
+        // Audit log
+        await supa.from('moderation_logs').insert({
+          admin_id: State.user.id,
+          content_type: type,
+          content_id: id,
+          action: approving ? 'approved' : 'rejected',
+          reason: reason
+        });
+
+        toast(approving ? 'Approved' : 'Rejected', 'ok');
+        renderAdmin();
+      } catch (err) {
+        btn.disabled = false;
+        toast(err.message || 'Moderation action failed.', 'err');
+      }
+    });
+
+  } catch (err) {
+    body.innerHTML = errorState(err.message || 'Could not load admin data.');
+  }
+}
+
+/** A single moderation row. */
+function moderationRow(item, type) {
+  const title = item.title || item.full_name || 'Untitled';
+  const sub = type === 'application'
+    ? `${item.category || ''} · ${item.city || ''}`
+    : `${item.category || item.book_type || ''} · ${new Date(item.created_at).toLocaleDateString()}`;
+
+  return `
+    <div class="list-row">
+      <div class="lr-body">
+        <div class="lr-title">${esc(title)}</div>
+        <div class="lr-sub">${esc(sub)}</div>
+      </div>
+      <div class="lr-actions">
+        <button class="btn" data-moderate-approve data-id="${esc(item.id)}" data-type="${esc(type)}">
+          Approve
+        </button>
+        <button class="btn danger" data-moderate-reject data-id="${esc(item.id)}" data-type="${esc(type)}">
+          Reject
+        </button>
+      </div>
+    </div>`;
+}
+
+/* ----------------------------------------------------------------
+   17. NAYARA — AI companion
+   ---------------------------------------------------------------- */
+const Nayara = {
+  history: [],   // [{role:'user'|'assistant', content, sources}]
+  busy: false,
+
+  open() {
+    $('#nayara-panel').classList.add('open');
+    document.body.classList.add('no-scroll');
+    if (!this.history.length) this.greet();
+    setTimeout(() => $('#n-input')?.focus(), 320);
+  },
+
+  close() {
+    $('#nayara-panel').classList.remove('open');
+    document.body.classList.remove('no-scroll');
+  },
+
+  greet() {
+    this.push('assistant',
+      IS_CONFIGURED
+        ? "Assalamu alaikum. I'm Nayara, your learning companion. Ask me about a Qur'anic verse, a topic, or a book in the Noor library. I will always show my sources when they are available."
+        :         "Assalamu alaikum. I'm Nayara, the Noor learning companion. I can help with common questions; connect the `nayara-chat` Edge Function for broader sourced answers.",
+      [], true);
+  },
+
+  push(role, content, sources = [], system = false) {
+    this.history.push({ role, content, sources });
+    this.render();
+  },
+
+  render() {
+    const box = $('#n-msgs');
+    box.innerHTML = this.history.map(m => {
+      if (m.role === 'assistant' && !m.content && !m.sources?.length) return '';
+      const srcHtml = (m.sources && m.sources.length)
+        ? `<div class="n-src"><b>Sources</b>${m.sources.map(s =>
+            `<div>· ${esc(s.title || s.reference || 'Reference')}</div>`).join('')}</div>`
+        : '';
+      const cls = m.role === 'user' ? 'user' : 'bot';
+      return `<div class="n-msg ${cls}">${esc(m.content)}${srcHtml}</div>`;
+    }).join('');
+    if (this.busy) {
+      box.insertAdjacentHTML('beforeend',
+        `<div class="n-msg bot n-typing"><i></i><i></i><i></i></div>`);
+    }
+    box.scrollTop = box.scrollHeight;
+    icons();
+  },
+
+  demoAnswer(text) {
+    const q = text.toLowerCase();
+    if (q.includes('al-fatiha') || q.includes('fatiha')) {
+      return {
+        reply: "Surah Al-Fatiha is the opening chapter of the Qur'an. It is recited in every rak'ah of the daily prayers and consists of praise of Allah, a request for guidance, and a plea to follow the straight path. For detailed interpretation, consult a qualified tafsir and scholar.",
+        sources: [{ title: 'The Qur’an — Surah 1', reference: 'Al-Fatiha' }, { title: 'Noor Library', reference: 'Tafsir and Qur’an resources' }]
+      };
+    }
+    if (q.includes('prayer') || q.includes('salah') || q.includes('salat')) {
+      return {
+        reply: "Muslims are required to perform five daily prayers: Fajr, Dhuhr, Asr, Maghrib, and Isha. Prayer times vary by location and school of thought. Noor can help you explore verified recitations and lectures, but a qualified local scholar or mosque should be consulted for individual rulings.",
+        sources: [{ title: 'Prayer times and obligations', reference: 'Consult a local mosque or qualified scholar' }]
+      };
+    }
+    if (q.includes('recitation') || q.includes('audio') || q.includes('hafiz') || q.includes('tilawat')) {
+      return {
+        reply: "Open the Audio tab, then use category and language filters to find a recitation. Select a track to open the player, or use the search shortcut in the top bar. Verified creator details are shown when available.",
+        sources: [{ title: 'Noor Audio', reference: 'Audio browsing and filters' }]
+      };
+    }
+    if (q.includes('book') || q.includes('library') || q.includes('pdf')) {
+      return {
+        reply: "Open the Library tab to browse digital books and saved reading entries. Select a book to open the reader, then use the page controls or bookmark action. Only approved and available publications are shown.",
+        sources: [{ title: 'Noor Library', reference: 'Books and reading features' }]
+      };
+    }
+    return {
+      reply: "I can help with common questions about Qur'anic study, daily prayer, Noor recitations, and the digital library. For a precise interpretation or a personal religious ruling, consult a qualified scholar and cross-check approved sources.",
+      sources: [{ title: 'General guidance', reference: 'Verified scholars and approved publications' }]
+    };
+  },
+
+  async send(text) {
+    const clean = text.trim();
+    if (!clean || this.busy) return;
+
+    this.push('user', clean);
+    this.busy = true;
+    this.render();
+
+    if (!IS_CONFIGURED || !supa) {
+      await new Promise(resolve => setTimeout(resolve, 550));
+      const result = this.demoAnswer(clean);
+      this.busy = false;
+      this.push('assistant', result.reply, result.sources);
+      return;
+    }
+
+    try {
+      const { data, error } = await supa.functions.invoke('nayara-chat', {
+        body: {
+          messages: this.history
+            .filter(m => m.role === 'user' || m.role === 'assistant')
+            .map(m => ({ role: m.role, content: m.content })),
+          // Context is supplied by the Edge Function from approved knowledge sources.
+        }
+      });
+
+      if (error) throw error;
+
+      const reply = data?.reply || data?.message || '';
+      const sources = Array.isArray(data?.sources) ? data.sources : [];
+
+      this.busy = false;
+      this.push('assistant', reply || 'I could not produce an answer for that question.', sources);
+
+    } catch (err) {
+      this.busy = false;
+      this.push('assistant',
+        'The `nayara-chat` Edge Function is unavailable. Deploy it in your Supabase project to enable answers. No response has been generated.\n\nDetails: ' +
+        (err.message || 'unknown error'),
+        [], true);
+    }
+  }
+};
+
+/* ----------------------------------------------------------------
+   18. GLOBAL EVENT DELEGATION
+   ---------------------------------------------------------------- */
+document.addEventListener('click', async (e) => {
+  const playBtn = e.target.closest('[data-play]');
+  if (playBtn) {
+    const id = playBtn.dataset.play;
+    const list = activeList.length ? activeList : State.favourites;
+    const track = list.find(t => t.id === id) || State.favourites.find(t => t.id === id);
+    if (track) Player.play(track, list);
+    else toast('This item is not available.', 'err');
+    return;
+  }
+
+  const openBtn = e.target.closest('[data-open]');
+  if (openBtn) {
+    const kind = openBtn.dataset.open;
+    const id = openBtn.dataset.id;
+    if (kind === 'book') navigate('reader?book=' + encodeURIComponent(id));
+    else if (kind === 'audiobook') navigate('audio?cat=audiobooks');
+    return;
+  }
+
+  const actionEl = e.target.closest('[data-action]');
+  if (!actionEl) return;
+  const action = actionEl.dataset.action;
+
+  switch (action) {
+    case 'toggle-play':   Player.toggle(); break;
+    case 'next':          Player.next(); break;
+    case 'prev':          Player.prev(); break;
+    case 'open-player':   $('#fullplayer').classList.add('open'); document.body.classList.add('no-scroll'); break;
+    case 'close-player':  $('#fullplayer').classList.remove('open'); document.body.classList.remove('no-scroll'); break;
+    case 'favourite':     Player.toggleFavourite(); break;
+    case 'toggle-repeat': Player.toggleRepeat(); break;
+    case 'cycle-rate':    Player.cycleRate(); break;
+    case 'sleep-timer': {
+      const mins = prompt('Sleep timer — minutes (0 to cancel):', '15');
+      if (mins === null) break;
+      const n = parseInt(mins, 10);
+      Player.setSleep(isNaN(n) || n <= 0 ? 0 : n);
+      break;
+    }
+    case 'toggle-chapters': {
+      const box = $('#fp-chapters');
+      box.hidden = !box.hidden;
+      if (!box.hidden) Player.renderChapters();
+      break;
+    }
+    case 'play-chapter': {
+      const idx = parseInt(actionEl.dataset.chapter, 10);
+      const ch = Player.current?.chapters?.find(c => c.chapter_number === idx);
+      if (ch && ch.audio_url) {
+        Player.current.chapterIndex = idx;
+        Player.audio.src = ch.audio_url;
+        Player.audio.play().catch(() => {});
+        Player.updateUI();
+      }
+      break;
+    }
+    case 'retry':         if (window.__noorRetry) window.__noorRetry(); break;
+    case 'clear-local': {
+      ['settings','favourites','progress','history','reading','bookmarks','demo-session','onboarding-complete']
+        .forEach(k => LS.remove(k));
+      location.reload();
+      break;
+    }
+    case 'sign-out': {
+      if (supa) await supa.auth.signOut();
+      State.user = null; State.demoUser = null; State.profile = null; State.isAdmin = false;
+      LS.remove('demo-session');
+      navigate('splash');
+      break;
+    }
+    case 'reader-prev':       readerGo(-1); break;
+    case 'reader-next':       readerGo(1); break;
+    case 'reader-zoom-in':    readerZoom(0.2); break;
+    case 'reader-zoom-out':   readerZoom(-0.2); break;
+    case 'reader-bookmark':   readerBookmark(); break;
+    case 'reader-fullscreen': {
+      const el = $('#reader-wrap');
+      if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.();
+      break;
+    }
+    case 'go-library':        navigate('library'); break;
+    case 'open-nayara':       Nayara.open(); break;
+    case 'close-nayara':      Nayara.close(); break;
+    case 'complete-demo-kyc':
+      toast('Demo preview finished. No data was collected.', 'ok');
+      navigate('home');
+      break;
+  }
+});
+
+/* Seek bar input */
+document.addEventListener('input', e => {
+  if (e.target.matches('[data-p="seek"]')) {
+    const fraction = parseFloat(e.target.value) / 1000;
+    Player.seekTo(fraction);
+  }
+});
+
+/* Nayara FAB */
+$('#nayara-fab').addEventListener('click', () => Nayara.open());
+
+$$('[data-nayara-prompt]').forEach(button => {
+  button.addEventListener('click', () => Nayara.send(button.dataset.nayaraPrompt));
+});
+
+/* Nayara form */
+$('#n-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = $('#n-input');
+  const text = input.value;
+  if (!text.trim()) return;
+  input.value = '';
+  input.style.height = 'auto';
+  Nayara.send(text);
+});
+
+$('#n-input').addEventListener('input', e => {
+  e.target.style.height = 'auto';
+  e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px';
+});
+
+$('#n-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    $('#n-form').dispatchEvent(new Event('submit'));
+  }
+});
+
+/* Search shortcut */
+$('#search-shortcut').addEventListener('click', () => {
+  navigate('audio');
+  setTimeout(() => $('#audio-search')?.focus(), 250);
+});
+
+/* Router */
+window.addEventListener('hashchange', renderRoute);
+
+/* ----------------------------------------------------------------
+   19. PWA — manifest, icons, service worker
+   ---------------------------------------------------------------- */
+function setupPWA() {
+  // Build a manifest at runtime so the app remains a single file.
+  const iconSvg = (size) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="112" fill="#000"/>
+      <text x="256" y="340" font-family="Amiri, serif" font-size="260"
+            fill="#c8a86b" text-anchor="middle">ن</text>
+    </svg>`;
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  };
+
+  const manifest = {
+    name: 'Noor — Islamic Audio & Digital Reading',
+    short_name: 'Noor',
+    description: 'Qur\'an recitations, Qasa\'id, lectures, audiobooks and digital publications.',
+    start_url: '.',
+    scope: '.',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#000000',
+    theme_color: '#000000',
+    icons: [
+      { src: iconSvg(192), sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+      { src: iconSvg(512), sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
+      { src: iconSvg(512), sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' }
+    ]
+  };
+
+  try {
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = url;
+    document.head.appendChild(link);
+  } catch (_) { /* noop */ }
+
+  // Service worker registration.
+  // NOTE: a service worker must be served from its own file (sw.js) at the
+  // site root. It cannot be registered from a blob URL. If sw.js is missing,
+  // registration fails silently and the app still works online.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Expected during local development without sw.js — not an error.
+      });
+    });
+  }
+}
+
+/* ----------------------------------------------------------------
+   20. AUTH BOOTSTRAP
+   ---------------------------------------------------------------- */
+async function loadProfile() {
+  if (!supa || !State.user) { State.profile = null; State.isAdmin = false; return; }
+
+  try {
+    const { data: profile } = await supa
+      .from('profiles').select('*').eq('id', State.user.id).maybeSingle();
+    State.profile = profile || null;
+
+    // Admin status is read from the database — never from a frontend flag.
+    const { data: role } = await supa
+      .from('admin_roles').select('role').eq('user_id', State.user.id).maybeSingle();
+    State.isAdmin = !!role;
+
+  } catch (_) {
+    State.profile = null;
+    State.isAdmin = false;
+  }
+}
+
+async function bootstrap() {
+  Player.init();
+  setupPWA();
+
+  // Restore per-device settings
+  Player.setRate(State.settings.rate);
+
+  if (supa) {
+    const { data: { session } } = await supa.auth.getSession();
+    State.user = session?.user ?? null;
+    await loadProfile();
+
+    supa.auth.onAuthStateChange(async (_event, sess) => {
+      State.user = sess?.user ?? null;
+      await loadProfile();
+      // Refresh the current view if it depends on auth.
+      const route = parseHash();
+      if (['creator', 'admin', 'profile'].includes(route.name)) renderRoute();
+    });
+  }
+
+  await renderRoute();
+  icons();
+}
+
+bootstrap();
+</script>
+</body>
+</html>
